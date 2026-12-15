@@ -15,3 +15,19 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Project rules
+
+### Writing tests
+
+Load the `writing-tests` skill before writing or changing any test: unit, adapter, database or Playwright. Follow its naming, assertion, edge-case and Playwright guidance.
+
+### Before every commit
+
+Run these and fix every failure before committing:
+
+1. `npm run lint` (ESLint)
+2. `npm run typecheck` (`tsc --noEmit`)
+3. `npm run format:check` (Prettier). If it fails, run `npm run format` and review the changes.
+4. Run the `vercel-react-best-practices` skill on the changes and fix what it finds.
+5. If the commit changes UI (React components, pages, layouts or styles), run the `web-design-guidelines` skill on those changes and fix what it finds. Skip it for commits with no UI changes.
