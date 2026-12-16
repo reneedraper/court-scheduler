@@ -1,0 +1,205 @@
+{
+  "date": "2026-12-17",
+  "reservations": [
+    {
+      "reservationId": 102941,
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:00:00-07:00",
+      "length": 60,
+      "status": "cancelled"
+    },
+    {
+      "reservationId": 102940,
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:00:00-07:00",
+      "length": 60,
+      "status": "cancelled"
+    },
+    {
+      "reservationId": 102942,
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:30:00-07:00",
+      "length": 60,
+      "status": "cancelled"
+    },
+    {
+      "reservationId": 102918,
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T08:30:00-07:00",
+      "length": 60,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102919,
+      "courtNumber": 1,
+      "activity": "PB90",
+      "start": "2026-12-17T11:30:00-07:00",
+      "length": 90,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102920,
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T14:45:00-07:00",
+      "length": 60,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102921,
+      "courtNumber": 1,
+      "activity": "PB",
+      "start": "2026-12-17T18:00:00-07:00",
+      "length": 45,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102922,
+      "courtNumber": 1,
+      "activity": "PB",
+      "start": "2026-12-17T19:15:00-07:00",
+      "length": 45,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102923,
+      "courtNumber": 1,
+      "activity": "PB",
+      "start": "2026-12-17T20:45:00-07:00",
+      "length": 45,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102924,
+      "courtNumber": 2,
+      "activity": "PB",
+      "start": "2026-12-17T09:15:00-07:00",
+      "length": 45,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102925,
+      "courtNumber": 2,
+      "activity": "PB",
+      "start": "2026-12-17T10:45:00-07:00",
+      "length": 45,
+      "status": "cancelled"
+    },
+    {
+      "reservationId": 102926,
+      "courtNumber": 2,
+      "activity": "TN",
+      "start": "2026-12-17T12:45:00-07:00",
+      "length": 60,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102927,
+      "courtNumber": 2,
+      "activity": "PB",
+      "start": "2026-12-17T14:00:00-07:00",
+      "length": 45,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102928,
+      "courtNumber": 2,
+      "activity": "PB",
+      "start": "2026-12-17T15:45:00-07:00",
+      "length": 45,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102929,
+      "courtNumber": 2,
+      "activity": "PB",
+      "start": "2026-12-17T17:30:00-07:00",
+      "length": 45,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102930,
+      "courtNumber": 2,
+      "activity": "TN",
+      "start": "2026-12-17T19:00:00-07:00",
+      "length": 60,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102931,
+      "courtNumber": 2,
+      "activity": "TN",
+      "start": "2026-12-17T20:45:00-07:00",
+      "length": 60,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102932,
+      "courtNumber": 3,
+      "activity": "TN",
+      "start": "2026-12-17T07:15:00-07:00",
+      "length": 60,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102933,
+      "courtNumber": 3,
+      "activity": "PB",
+      "start": "2026-12-17T08:15:00-07:00",
+      "length": 45,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102934,
+      "courtNumber": 3,
+      "activity": "PB",
+      "start": "2026-12-17T09:00:00-07:00",
+      "length": 45,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102935,
+      "courtNumber": 3,
+      "activity": "PB",
+      "start": "2026-12-17T12:00:00-07:00",
+      "length": 45,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102936,
+      "courtNumber": 3,
+      "activity": "PB",
+      "start": "2026-12-17T12:45:00-07:00",
+      "length": 45,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102937,
+      "courtNumber": 3,
+      "activity": "TN",
+      "start": "2026-12-17T17:45:00-07:00",
+      "length": 60,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102938,
+      "courtNumber": 3,
+      "activity": "TN",
+      "start": "2026-12-17T19:30:00-07:00",
+      "length": 60,
+      "status": "booked"
+    },
+    {
+      "reservationId": 102939,
+      "courtNumber": 3,
+      "activity": "PB",
+      "start": "2026-12-17T20:45:00-07:00",
+      "length": 45,
+      "status": "booked"
+    }
+  ]
+}

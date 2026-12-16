@@ -25,6 +25,8 @@ const globalForDb = globalThis as unknown as {
   db?: ReturnType<typeof createClient>;
 };
 
+export type Db = ReturnType<typeof createClient>;
+
 export const db = globalForDb.db ?? createClient();
 
 if (env.NODE_ENV !== "production") globalForDb.db = db;

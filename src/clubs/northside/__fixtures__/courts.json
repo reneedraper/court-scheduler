@@ -1,0 +1,24 @@
+{
+  "courts": [
+    {
+      "id": "A-T1",
+      "name": "Tennis Court 1",
+      "sport": "tennis"
+    },
+    {
+      "id": "A-T2",
+      "name": "Tennis Court 2",
+      "sport": "tennis"
+    },
+    {
+      "id": "A-P1",
+      "name": "Pickleball Court 1",
+      "sport": "pickleball"
+    },
+    {
+      "id": "A-P2",
+      "name": "Pickleball Court 2",
+      "sport": "pickleball"
+    }
+  ]
+}

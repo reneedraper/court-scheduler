@@ -8,6 +8,7 @@ import { CodeField } from "@/components/ui/code-field.client";
 import { DayPicker } from "@/components/ui/day-picker.client";
 import { RallyLoader } from "@/components/ui/rally-loader";
 import { SportPicker } from "@/components/ui/sport-picker.client";
+import { PhoneField } from "@/components/ui/phone-field.client";
 import { TextField } from "@/components/ui/text-field.client";
 import { TimeSlotPicker } from "@/components/ui/time-slot-picker.client";
 import { Wordmark } from "@/components/ui/wordmark";
@@ -145,9 +146,8 @@ export default function DesignPage() {
       <Section title="Fields">
         <div className="grid gap-4 rounded-court border-2 border-line bg-court p-5 sm:grid-cols-2">
           <TextField label="First name" placeholder="Dana…" />
-          <TextField
+          <PhoneField
             label="Mobile phone"
-            type="tel"
             defaultValue="555-01"
             isInvalid
             errorMessage="Enter a 10-digit US number."

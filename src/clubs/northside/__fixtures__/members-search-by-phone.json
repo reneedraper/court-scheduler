@@ -1,0 +1,12 @@
+{
+  "members": [
+    {
+      "id": "mb_4q8x2m",
+      "firstName": "Maria",
+      "lastName": "Lopez",
+      "phone": "+13035550142",
+      "email": "maria.lopez@example.com",
+      "birthDate": "1986-02-14"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "reservationTypes": [
+    {
+      "id": "tennis",
+      "name": "Tennis",
+      "durationMinutes": 60,
+      "sport": "tennis"
+    },
+    {
+      "id": "pickleball",
+      "name": "Pickleball",
+      "durationMinutes": 45,
+      "sport": "pickleball"
+    }
+  ]
+}

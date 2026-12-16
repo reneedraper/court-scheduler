@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppShell, CourtPanel, ScreenTitle } from "@/components/ui/app-shell";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { PhoneField } from "@/components/ui/phone-field.client";
 import { TextField } from "@/components/ui/text-field.client";
 import { MockupNav } from "../_components/mockup-nav";
 import { CHOSEN } from "../_data";
@@ -30,10 +31,9 @@ export default function BookMockup() {
           />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
+          <PhoneField
             label="Mobile phone"
             name="phone"
-            type="tel"
             autoComplete="tel"
             isRequired
             placeholder="(555) 555-0142…"

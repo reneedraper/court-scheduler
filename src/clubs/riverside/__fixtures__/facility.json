@@ -1,0 +1,51 @@
+{
+  "name": "Riverside Sports Center",
+  "timezone": "America/Denver",
+  "courts": [
+    {
+      "courtNumber": 1,
+      "surface": "hard",
+      "lines": ["tennis", "pickleball"]
+    },
+    {
+      "courtNumber": 2,
+      "surface": "hard",
+      "lines": ["tennis", "pickleball"]
+    },
+    {
+      "courtNumber": 3,
+      "surface": "hard",
+      "lines": ["tennis", "pickleball"]
+    }
+  ],
+  "hours": {
+    "monday": {
+      "open": "07:00",
+      "close": "22:00"
+    },
+    "tuesday": {
+      "open": "07:00",
+      "close": "22:00"
+    },
+    "wednesday": {
+      "open": "07:00",
+      "close": "22:00"
+    },
+    "thursday": {
+      "open": "07:00",
+      "close": "22:00"
+    },
+    "friday": {
+      "open": "07:00",
+      "close": "22:00"
+    },
+    "saturday": {
+      "open": "08:00",
+      "close": "20:00"
+    },
+    "sunday": {
+      "open": "08:00",
+      "close": "20:00"
+    }
+  }
+}

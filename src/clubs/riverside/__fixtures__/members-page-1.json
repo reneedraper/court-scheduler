@@ -1,0 +1,187 @@
+{
+  "members": [
+    {
+      "memberNumber": 20013,
+      "firstName": "Logan",
+      "lastName": "Price",
+      "phone": "720-555-0161",
+      "email": null,
+      "dateOfBirth": "1979-09-14",
+      "createdAt": "2023-02-28T10:45:00-07:00",
+      "updatedAt": "2023-02-28T10:45:00-07:00"
+    },
+    {
+      "memberNumber": 20010,
+      "firstName": "Alex",
+      "lastName": "Rivera",
+      "phone": "303-555-0101",
+      "email": "alex.rivera@example.com",
+      "dateOfBirth": "1992-07-08",
+      "createdAt": "2023-06-06T10:10:00-06:00",
+      "updatedAt": "2023-06-06T10:10:00-06:00"
+    },
+    {
+      "memberNumber": 20017,
+      "firstName": "Mateo",
+      "lastName": "Cruz",
+      "phone": "720-555-0181",
+      "email": null,
+      "dateOfBirth": "1994-10-31",
+      "createdAt": "2023-08-08T08:05:00-06:00",
+      "updatedAt": "2023-08-08T08:05:00-06:00"
+    },
+    {
+      "memberNumber": 20004,
+      "firstName": "Bob",
+      "lastName": "Chen",
+      "phone": "303-555-0188",
+      "email": "rchen@example.com",
+      "dateOfBirth": "1972-11-30",
+      "createdAt": "2024-01-22T12:40:00-07:00",
+      "updatedAt": "2024-01-22T12:40:00-07:00"
+    },
+    {
+      "memberNumber": 20011,
+      "firstName": "Jordan",
+      "lastName": "Kim",
+      "phone": "7205550108",
+      "email": null,
+      "dateOfBirth": "1984-10-26",
+      "createdAt": "2024-04-18T14:00:00-06:00",
+      "updatedAt": "2024-04-18T14:00:00-06:00"
+    },
+    {
+      "memberNumber": 20015,
+      "firstName": "Zoe",
+      "lastName": "Martin",
+      "phone": "(720) 555-0174",
+      "email": "zoe.m@example.com",
+      "dateOfBirth": "1991-03-19",
+      "createdAt": "2024-07-24T10:50:00-06:00",
+      "updatedAt": "2024-07-24T10:50:00-06:00"
+    },
+    {
+      "memberNumber": 20002,
+      "firstName": "Dana",
+      "lastName": "Whitfield",
+      "phone": "720-555-0117",
+      "email": null,
+      "dateOfBirth": "1979-04-12",
+      "createdAt": "2024-09-01T08:30:00-06:00",
+      "updatedAt": "2024-09-01T08:30:00-06:00"
+    },
+    {
+      "memberNumber": 20003,
+      "firstName": "Eli",
+      "lastName": "Whitfield",
+      "phone": "720-555-0117",
+      "email": null,
+      "dateOfBirth": "2011-09-03",
+      "createdAt": "2024-09-01T08:33:00-06:00",
+      "updatedAt": "2024-09-01T08:33:00-06:00"
+    },
+    {
+      "memberNumber": 20012,
+      "firstName": "Harper",
+      "lastName": "Diaz",
+      "phone": "303-555-0158",
+      "email": "harper.diaz@example.com",
+      "dateOfBirth": "1997-01-25",
+      "createdAt": "2024-10-10T09:20:00-06:00",
+      "updatedAt": "2024-10-10T09:20:00-06:00"
+    },
+    {
+      "memberNumber": 20018,
+      "firstName": "Nora",
+      "lastName": "Bell",
+      "phone": "303-555-0185",
+      "email": "nora.bell@example.com",
+      "dateOfBirth": "1973-05-27",
+      "createdAt": "2024-12-12T12:25:00-07:00",
+      "updatedAt": "2024-12-12T12:25:00-07:00"
+    },
+    {
+      "memberNumber": 20007,
+      "firstName": "Kevin",
+      "lastName": "O'Brien",
+      "phone": "303.555.0163",
+      "email": null,
+      "dateOfBirth": "1995-08-17",
+      "createdAt": "2025-02-03T08:00:00-07:00",
+      "updatedAt": "2025-02-03T08:00:00-07:00"
+    },
+    {
+      "memberNumber": 20009,
+      "firstName": "Chris",
+      "lastName": "Johnson",
+      "phone": "303-555-0171",
+      "email": null,
+      "dateOfBirth": "1988-03-05",
+      "createdAt": "2025-03-14T12:35:00-06:00",
+      "updatedAt": "2025-03-14T12:35:00-06:00"
+    },
+    {
+      "memberNumber": 20001,
+      "firstName": "Maria",
+      "lastName": "Lopez",
+      "phone": "(303) 555-0142",
+      "email": "Maria.Lopez@Example.com",
+      "dateOfBirth": "1986-02-14",
+      "createdAt": "2025-04-20T10:05:00-06:00",
+      "updatedAt": "2025-04-20T10:05:00-06:00"
+    },
+    {
+      "memberNumber": 20014,
+      "firstName": "Noah",
+      "lastName": "Ellis",
+      "phone": "303-555-0166",
+      "email": null,
+      "dateOfBirth": "2008-06-06",
+      "createdAt": "2025-05-05T15:30:00-06:00",
+      "updatedAt": "2025-05-05T15:30:00-06:00"
+    },
+    {
+      "memberNumber": 20008,
+      "firstName": "Kevin",
+      "lastName": "OBrien",
+      "phone": "+1 303 555 0163",
+      "email": null,
+      "dateOfBirth": null,
+      "createdAt": "2025-08-29T16:10:00-06:00",
+      "updatedAt": "2025-08-29T16:10:00-06:00"
+    },
+    {
+      "memberNumber": 20016,
+      "firstName": "Isla",
+      "lastName": "Ford",
+      "phone": "303-555-0177",
+      "email": null,
+      "dateOfBirth": "1987-12-08",
+      "createdAt": "2025-09-09T12:15:00-06:00",
+      "updatedAt": "2025-09-09T12:15:00-06:00"
+    },
+    {
+      "memberNumber": 20005,
+      "firstName": "Priya",
+      "lastName": "Raman",
+      "phone": "303 555 0129",
+      "email": "priya.raman@example.com",
+      "dateOfBirth": "1990-06-21",
+      "createdAt": "2026-12-15T17:43:58-07:00",
+      "updatedAt": "2026-12-15T17:43:58-07:00"
+    },
+    {
+      "memberNumber": 20006,
+      "firstName": "Sam",
+      "lastName": "Patel",
+      "phone": "720-555-0154",
+      "email": null,
+      "dateOfBirth": "1983-01-09",
+      "createdAt": "2023-11-30T10:25:00-07:00",
+      "updatedAt": "2026-12-15T17:43:58-07:00"
+    }
+  ],
+  "page": 1,
+  "pageSize": 100,
+  "hasMore": false
+}

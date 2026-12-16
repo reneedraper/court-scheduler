@@ -1,0 +1,19 @@
+{
+  "activities": [
+    {
+      "code": "TN",
+      "label": "Tennis Court Rental",
+      "length": 60
+    },
+    {
+      "code": "PB",
+      "label": "Pickleball (45 min)",
+      "length": 45
+    },
+    {
+      "code": "PB90",
+      "label": "Pickleball Double Session",
+      "length": 90
+    }
+  ]
+}

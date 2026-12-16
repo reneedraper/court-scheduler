@@ -6,20 +6,21 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 
 ## Product
 
-| Decision                                                                                                | Status  | Why, briefly                                                         |
-| ------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
-| Anyone can book, member or not; create the member at the booked club if needed                          | Decided | Confirmed with the graders                                           |
-| Browse first: pick day and sport, see times without signing in                                          | Decided | The time list doesn't depend on who you are                          |
-| Verify the phone with a one-time code before any booking                                                | Decided | Makes the phone a strong identity signal; stops fake-number bookings |
-| Nothing is held for unverified people                                                                   | Decided | Holding for fake numbers lets anyone block every court               |
-| Never show other members' names or details                                                              | Decided | The demo's dev panel lets anyone "verify" any phone                  |
-| Merge slots only on an identical time range; different lengths are separate rows                        | Decided | The brief says so                                                    |
-| Club choice: existing member, then single-sport courts, then least wasted gap, then a stable tiebreaker | Decided | No new member records; keeps Riverside's shared courts free          |
-| No buffer between bookings                                                                              | Decided | Seen in live data                                                    |
-| Booked screen: club and court, sport, local time, member number                                         | Decided | The brief requires showing the club                                  |
-| Login flow vs booking-only                                                                              | Open    | Paused; affects sessions and the auth link                           |
-| Always say "we sent a code" and look nothing up until verified                                          | Open    | Avoids revealing who is a member                                     |
-| First screen and time list layout                                                                       | Open    | Leaning: compact grid grouped Morning / Afternoon / Evening          |
+| Decision                                                                                                        | Status  | Why, briefly                                                         |
+| --------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
+| Anyone can book, member or not; create the member at the booked club if needed                                  | Decided | Confirmed with the graders                                           |
+| Browse first: pick day and sport, see times without signing in                                                  | Decided | The time list doesn't depend on who you are                          |
+| Verify the phone with a one-time code before any booking                                                        | Decided | Makes the phone a strong identity signal; stops fake-number bookings |
+| Nothing is held for unverified people                                                                           | Decided | Holding for fake numbers lets anyone block every court               |
+| Never show other members' names or details                                                                      | Decided | The demo's dev panel lets anyone "verify" any phone                  |
+| Phone field formats as you type `(303) 555-0142` and won't submit an invalid US number; the server checks again | Decided | Fewer typos reach the clubs; browsers can't be trusted               |
+| Merge slots only on an identical time range; different lengths are separate rows                                | Decided | The brief says so                                                    |
+| Club choice: existing member, then single-sport courts, then least wasted gap, then a stable tiebreaker         | Decided | No new member records; keeps Riverside's shared courts free          |
+| No buffer between bookings                                                                                      | Decided | Seen in live data                                                    |
+| Booked screen: club and court, sport, local time, member number                                                 | Decided | The brief requires showing the club                                  |
+| Login flow vs booking-only                                                                                      | Open    | Paused; affects sessions and the auth link                           |
+| Always say "we sent a code" and look nothing up until verified                                                  | Open    | Avoids revealing who is a member                                     |
+| First screen and time list layout                                                                               | Open    | Leaning: compact grid grouped Morning / Afternoon / Evening          |
 
 ## Architecture
 
@@ -38,19 +39,22 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 
 ## Club integration
 
-| Decision                                                                                                                                | Status            | Why, briefly                                                                                      |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------- |
-| One `ClubAdapter` interface; business outcomes are results, club failures are typed errors                                              | Proposed          | Callers must handle every outcome; failures flow to one place                                     |
-| A timeout while booking is `UnknownOutcome`, never shown as booked or failed until checked                                              | Proposed          | No idempotency keys at either club                                                                |
-| Riverside open times computed in a pure function (hours, schedule, lengths, 15-minute starts)                                           | Decided           | Riverside has no availability endpoint                                                            |
-| Riverside activity → sport from a small code map; unknown codes skipped                                                                 | Proposed          | Activities have no sport field; label parsing is fragile                                          |
-| Riverside members synced right before each match, no cron                                                                               | Decided           | No member search; the app is online only a few days                                               |
-| Call clubs in parallel with a ~3 s deadline; skip and label a failing club                                                              | Decided           | One vendor's bad day doesn't block the other                                                      |
-| Zod checks only the fields we use; unknown values count as "taken"                                                                      | Decided           | Tolerant reader; safe-side defaults                                                               |
-| Circuit breaker state stored in Postgres                                                                                                | Decided           | Serverless instances share no memory                                                              |
-| Booking is a saga: hold → club → confirm, with an undo per step                                                                         | Decided           | The club can refuse after we hold                                                                 |
-| Test booking + double-booking + cancel at each club as Dana Whitfield                                                                   | Done (2026-12-15) | Northside refuses a double booking (`409`); **Riverside accepts double and overlapping bookings** |
-| Riverside: re-read the schedule before booking, and again after; if an earlier `reservationId` overlaps ours, cancel ours and fall back | Proposed          | Riverside never refuses a conflict, so we must detect it ourselves                                |
+| Decision                                                                                                                                             | Status            | Why, briefly                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------- |
+| One `ClubAdapter` interface; business outcomes are results, club failures are typed `ClubError`s                                                     | Decided           | Callers must handle every outcome; failures flow to one place                                     |
+| A timeout or 5xx on any write is `unknown_outcome`, never shown as booked or failed until checked                                                    | Decided           | No idempotency keys at either club                                                                |
+| Riverside open times computed in a pure function (hours, schedule, lengths, 15-minute starts)                                                        | Decided           | Riverside has no availability endpoint                                                            |
+| Riverside activity → sport from a small code map; unknown codes skipped                                                                              | Decided           | Activities have no sport field; label parsing is fragile                                          |
+| Riverside members synced right before each match, no cron; no lock: fetch outside any transaction, then idempotent upserts and a forward-only cursor | Decided           | Changed 2026-12-15: an advisory lock needs an open transaction, which can't span a club call      |
+| Call clubs in parallel with a ~3 s deadline; skip and label a failing club                                                                           | Decided           | One vendor's bad day doesn't block the other                                                      |
+| Zod checks only the fields we use; unknown values count as "taken"                                                                                   | Decided           | Tolerant reader; safe-side defaults                                                               |
+| Circuit breaker state stored in Postgres                                                                                                             | Decided           | Serverless instances share no memory                                                              |
+| Booking is a saga: hold → club → confirm, with an undo per step                                                                                      | Decided           | The club can refuse after we hold                                                                 |
+| Test booking + double-booking + cancel at each club as Dana Whitfield                                                                                | Done (2026-12-15) | Northside refuses a double booking (`409`); **Riverside accepts double and overlapping bookings** |
+| Riverside: re-read the schedule before booking, and again after; if an earlier `reservationId` overlaps ours, cancel ours and fall back              | Decided           | Riverside never refuses a conflict, so we must detect it ourselves                                |
+| If the check after a Riverside booking fails, keep the booking                                                                                       | Decided           | The booking did succeed; a race is unlikely in that window                                        |
+| Club reads time out at 3 s, writes at 8 s                                                                                                            | Decided           | Browsing must stay fast; a booking is worth a short wait                                          |
+| Club responses never go into Next's fetch cache (`no-store`)                                                                                         | Decided           | Browse caching will be a deliberate layer, not an accident                                        |
 
 ## Database
 
@@ -66,11 +70,13 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 
 ## Tooling
 
-| Decision                                                                                                                            | Status  | Why, briefly                                                         |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
-| drizzle-kit generates SQL into `supabase/migrations/`; hand-written SQL for what Drizzle can't express; the Supabase CLI applies it | Decided | One migration folder, one tool applying it                           |
-| Supabase CLI as a dev dependency                                                                                                    | Decided | Same version for everyone, including CI                              |
-| Local stack on ports 553xx                                                                                                          | Decided | Another project uses the default ports                               |
-| Vercel env vars set by hand (Production and Preview)                                                                                | Decided | The marketplace integration uses its own variable names              |
-| No git hooks; agents run lint, typecheck and format checks; CI runs everything                                                      | Decided | Hooks are easy to skip anyway; CI is the backstop                    |
-| Tests: Vitest (+ fast-check, MSW), DB tests on the local stack, Playwright against fake clubs                                       | Decided | Concurrency needs a real Postgres; fake clubs make E2E deterministic |
+| Decision                                                                                                                            | Status   | Why, briefly                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------- |
+| drizzle-kit generates SQL into `supabase/migrations/`; hand-written SQL for what Drizzle can't express; the Supabase CLI applies it | Decided  | One migration folder, one tool applying it                           |
+| Supabase CLI as a dev dependency                                                                                                    | Decided  | Same version for everyone, including CI                              |
+| Local stack on ports 553xx                                                                                                          | Decided  | Another project uses the default ports                               |
+| Vercel env vars set by hand (Production and Preview)                                                                                | Decided  | The marketplace integration uses its own variable names              |
+| No git hooks; agents run lint, typecheck and format checks; CI runs everything                                                      | Decided  | Hooks are easy to skip anyway; CI is the backstop                    |
+| Tests: Vitest (+ fast-check, MSW), DB tests on the local stack, Playwright against fake clubs                                       | Decided  | Concurrency needs a real Postgres; fake clubs make E2E deterministic |
+| Adapter tests replay recorded real responses through MSW, with unmocked requests failing                                            | Decided  | Real data, deterministic, no club calls                              |
+| Performance tests and Web Vitals tracking                                                                                           | Proposed | Asked for 2026-12-15; plan to be agreed                              |
