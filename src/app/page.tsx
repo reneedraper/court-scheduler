@@ -11,7 +11,7 @@ const STEPS = [
   },
   {
     title: "Answer these questions",
-    body: "What is your name? What is your phone number? We then text you a code, which is the third question. Get it right and you may cross.",
+    body: "What is your name? What is your phone number? We then text you a code, and if you get it right, we'll let you play.",
   },
   {
     title: "We book it",
@@ -32,16 +32,15 @@ export default function Home() {
         left={
           <div className="flex flex-col gap-6">
             <p className="font-display text-sm font-bold tracking-widest text-ball uppercase">
-              Northside Racquet Club · Riverside Sports Center ·{" "}
-              <span className="whitespace-nowrap">No relation</span>
+              Northside Racquet Club · Riverside Sports Center
             </p>
             <h1 className="font-display text-6xl leading-[0.9] font-black text-balance uppercase md:text-8xl">
-              Two clubs. One court.
+              Two clubs. Many courts.
             </h1>
             <p className="max-w-prose text-lg text-pretty text-line/90">
               Deuce finds an open tennis or pickleball court at either club and
               books it for you. Nobody has to telephone a front desk, wait on
-              hold, or be asked anything about swallows.
+              hold, or be asked anything about goats.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link href="/times" className={buttonStyles({ size: "lg" })}>

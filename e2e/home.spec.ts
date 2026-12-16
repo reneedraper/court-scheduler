@@ -5,7 +5,7 @@ test.describe("home page", () => {
     await page.goto("/");
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "Two clubs. One court." }),
+      page.getByRole("heading", { level: 1, name: "Two clubs. Many courts." }),
     ).toBeVisible();
   });
 
