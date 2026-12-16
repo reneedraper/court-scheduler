@@ -2,6 +2,16 @@
 
 The short version. Reasons, rejected options and research live in the Notion Knowledge Base page "Court scheduler take-home: discovery & decisions so far".
 
+## TL;DR
+
+**Bringing two systems together.** Each club sits behind one `ClubAdapter` interface: open slots, member lookup and create, book, list bookings, cancel. The rest of the app sees only our own types (sport, court, open slot), never a vendor's. Northside's adapter is a thin translation. Riverside has no availability endpoint, so a pure function computes its open times from hours, schedule and activity lengths. The time list merges both clubs and shows each identical time range once; different lengths stay separate. When both clubs have the time, we pick: a club where you're already a member, then a court that only hosts your sport, then the court left with the least unbookable gap, then a fixed tiebreaker.
+
+**Knowing who someone is.** The phone is verified with a one-time code before we look anything up. Then, per club: a record already linked to you, else a member number you typed whose record has your phone or name, else members on your phone with your name (case, accents and punctuation ignored, so O'Brien = OBrien), else create one, only at the club we book. A club with your phone under another name is skipped, not guessed. Duplicates resolve by birth date matching the other club, then the most complete record, then the oldest. Riverside has no member search, so we sync its members right before each match.
+
+**Correctness under concurrency.** Before calling a club, a booking takes a 2-minute hold in our database, under a per-person then per-court lock. Postgres exclusion constraints refuse overlapping bookings per court and per person, however many requests race. The loser of a race moves to the next-best court; if none is left, it shows the 4 nearest open times. If the club turns us down (Northside answers `409`; Riverside never refuses, so we re-read its schedule and the earlier reservation wins), we release the hold and try the next court, at most 3 club bookings per request. A timeout leaves the booking "Confirming…" and we check the club again; we never claim booked or failed before we know.
+
+**Trade-offs.** Chosen: no availability cache (stale times mean failed taps), a circuit breaker per club, reference data cached for an hour, keys encrypted in the database, and one time zone for the whole app (both clubs are in Denver). Not built: Lighthouse CI, k6 load tests, lint rules for import boundaries, an admin screen. At 50 clubs: pick clubs by location before listing times, show each club's own time zone, a ~30 s shared availability cache with per-vendor rate limits, member sync as a scheduled job, keys in a managed secret store, per-club monitoring, and a queue for bookings that need reconciling.
+
 Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 
 ## Product
