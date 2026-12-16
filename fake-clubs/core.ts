@@ -72,6 +72,8 @@ const NO_FAULTS: Faults = { delayMs: 0, failNext: 0, hangNext: 0 };
 export interface RunningFakeClub {
   /** Base URL, e.g. http://127.0.0.1:4101 */
   url: string;
+  /** "GET /v1/schedule" for each API request since the last reset (no query strings or control calls). */
+  requests(): readonly string[];
   close(): Promise<void>;
 }
 
@@ -79,7 +81,8 @@ export interface RunningFakeClub {
  * Serves a fake club on 127.0.0.1. Port 0 picks a free port.
  *
  * Test-only control endpoints (no key needed, never on a real club):
- * - POST /__fake/reset              seed state, real clock, no faults
+ * - POST /__fake/reset              seed state, real clock, no faults,
+ *                                   empty request log
  * - POST /__fake/clock  {now}       pin "now" (ISO instant), or null
  * - POST /__fake/faults {delayMs, failNext, hangNext}
  * - POST /__fake/front-desk {…}     a booking someone else made
@@ -90,6 +93,7 @@ export async function serveFakeClub(
   port: number,
 ): Promise<RunningFakeClub> {
   let faults: Faults = { ...NO_FAULTS };
+  let requestLog: string[] = [];
 
   function control(path: string, body: unknown): FakeResponse {
     const input = (body ?? {}) as Record<string, unknown>;
@@ -98,6 +102,7 @@ export async function serveFakeClub(
         club.reset();
         clock.pin(null);
         faults = { ...NO_FAULTS };
+        requestLog = [];
         return { status: 204 };
       case "/__fake/clock": {
         if (input.now === null) {
@@ -143,6 +148,7 @@ export async function serveFakeClub(
       return send(res, control(url.pathname, body));
     }
 
+    requestLog.push(`${req.method ?? "GET"} ${url.pathname}`);
     if (faults.hangNext > 0) {
       faults.hangNext--;
       return; // Never answer; the client's timeout has to fire.
@@ -174,6 +180,7 @@ export async function serveFakeClub(
 
   return {
     url: `http://127.0.0.1:${actualPort}`,
+    requests: () => [...requestLog],
     close: () =>
       new Promise<void>((resolve, reject) => {
         // Hung requests would otherwise keep the server open forever.
