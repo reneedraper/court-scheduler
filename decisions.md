@@ -61,16 +61,16 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 
 ## Database
 
-| Decision                                                                       | Status  | Why, briefly                                                |
-| ------------------------------------------------------------------------------ | ------- | ----------------------------------------------------------- |
-| Tables: `clubs`, `people`, `club_members`, `bookings`                          | Decided | One person links each club's own member records             |
-| Exclusion constraints: no overlapping active bookings per court, or per person | Decided | Postgres refuses double bookings however many requests race |
-| Half-open time ranges `[start, end)`                                           | Decided | Back-to-back bookings are allowed                           |
-| Expired holds cleared when a new hold is inserted                              | Decided | A constraint can't use "now"; no cron needed                |
-| "Max 3 upcoming bookings" checked in app code under a per-person lock          | Decided | Constraints can't count rows                                |
-| RLS on every table, no policies                                                | Decided | Locks Supabase's public table API; the server bypasses RLS  |
-| Link people to Supabase Auth users                                             | Open    | One phone can belong to several people                      |
-| Revoke EXECUTE on Supabase's `rls_auto_enable()` from anon and authenticated   | Decided | Clears the advisor warning; the event trigger still fires   |
+| Decision                                                                                                                                | Status  | Why, briefly                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| Tables: `clubs`, `people`, `club_members`, `bookings`                                                                                   | Decided | One person links each club's own member records                                                        |
+| Exclusion constraints: no overlapping active bookings per court, or per person                                                          | Decided | Postgres refuses double bookings however many requests race                                            |
+| Half-open time ranges `[start, end)`                                                                                                    | Decided | Back-to-back bookings are allowed                                                                      |
+| Expired holds cleared when a new hold is inserted                                                                                       | Decided | A constraint can't use "now"; no cron needed                                                           |
+| "Max 3 upcoming bookings" checked in app code under a per-person lock                                                                   | Decided | Constraints can't count rows                                                                           |
+| RLS on every table, no policies                                                                                                         | Decided | Locks Supabase's public table API; the server bypasses RLS                                             |
+| Link people to Supabase Auth users: `people.auth_user_id` (many people per phone account) plus `session_people`, one person per session | Decided | One phone can be several people; a per-session person means one sign-in never changes another device's |
+| Revoke EXECUTE on Supabase's `rls_auto_enable()` from anon and authenticated                                                            | Decided | Clears the advisor warning; the event trigger still fires                                              |
 
 ## Tooling
 
