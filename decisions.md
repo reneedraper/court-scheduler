@@ -6,21 +6,21 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 
 ## Product
 
-| Decision                                                                                                         | Status  | Why, briefly                                                                            |
-| ---------------------------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------- |
-| Anyone can book, member or not; create the member at the booked club if needed                                   | Decided | Confirmed with the graders                                                              |
-| Browse first: pick day and sport, see times without signing in                                                   | Decided | The time list doesn't depend on who you are                                             |
-| Verify the phone with a one-time code before any booking                                                         | Decided | Makes the phone a strong identity signal; stops fake-number bookings                    |
-| Nothing is held for unverified people                                                                            | Decided | Holding for fake numbers lets anyone block every court                                  |
-| Never show other members' names or details                                                                       | Decided | The demo's dev panel lets anyone "verify" any phone                                     |
-| Phone field formats as you type `(303) 555-0142` and won't submit an invalid US number; the server checks again  | Decided | Fewer typos reach the clubs; browsers can't be trusted                                  |
-| Merge slots only on an identical time range; different lengths are separate rows                                 | Decided | The brief says so                                                                       |
-| Club choice: existing member, then single-sport courts, then least wasted gap, then a stable tiebreaker          | Decided | No new member records; keeps Riverside's shared courts free                             |
-| No buffer between bookings                                                                                       | Decided | Seen in live data                                                                       |
-| Booked screen: club and court, sport, local time, member number                                                  | Decided | The brief requires showing the club                                                     |
-| Optional sign-in: people can sign in, or just book with a code; sessions end 1 hour after sign-in, active or not | Decided | Returning members get one-tap booking; a short session limits a shared or stolen device |
-| Always say "we sent a code" and look nothing up until verified                                                   | Decided | Nobody can find out who is a member by trying names and phones                          |
-| First screen and time list layout                                                                                | Open    | Leaning: compact grid grouped Morning / Afternoon / Evening                             |
+| Decision                                                                                                                        | Status  | Why, briefly                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| Anyone can book, member or not; create the member at the booked club if needed                                                  | Decided | Confirmed with the graders                                                              |
+| Browse first: pick day and sport, see times without signing in                                                                  | Decided | The time list doesn't depend on who you are                                             |
+| Verify the phone with a one-time code before any booking                                                                        | Decided | Makes the phone a strong identity signal; stops fake-number bookings                    |
+| Nothing is held for unverified people                                                                                           | Decided | Holding for fake numbers lets anyone block every court                                  |
+| Never show other members' names or details                                                                                      | Decided | The demo's dev panel lets anyone "verify" any phone                                     |
+| Phone field formats as you type `(303) 555-0142` and won't submit an invalid US number; the server checks again                 | Decided | Fewer typos reach the clubs; browsers can't be trusted                                  |
+| Merge slots only on an identical time range; different lengths are separate rows                                                | Decided | The brief says so                                                                       |
+| Club choice: existing member, then single-sport courts, then least wasted gap, then a stable tiebreaker                         | Decided | No new member records; keeps Riverside's shared courts free                             |
+| No buffer between bookings                                                                                                      | Decided | Seen in live data                                                                       |
+| Booked screen: club and court, sport, local time, member number                                                                 | Decided | The brief requires showing the club                                                     |
+| Optional sign-in: people can sign in, or just book with a code; sessions end 1 hour after sign-in, active or not                | Decided | Returning members get one-tap booking; a short session limits a shared or stolen device |
+| Always say "we sent a code" and look nothing up until verified                                                                  | Decided | Nobody can find out who is a member by trying names and phones                          |
+| Time list: every open time as a pill, grouped Morning / Afternoon / Evening (stacked on phones, side-by-side columns when wide) | Decided | Matches the `/mockups/times` design; one scan finds a time without a show-all toggle    |
 
 ## Architecture
 
