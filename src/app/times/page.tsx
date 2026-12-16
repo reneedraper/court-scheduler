@@ -29,7 +29,8 @@ export const metadata: Metadata = { title: "Book a court · Deuce" };
 
 export default function TimesPage({ searchParams }: PageProps<"/times">) {
   return (
-    <AppShell>
+    // Full width: filters and "Your booking" beside the times on desktop.
+    <AppShell width="full">
       <ScreenTitle>Book a court</ScreenTitle>
       <Suspense
         fallback={

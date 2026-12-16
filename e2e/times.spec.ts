@@ -27,8 +27,13 @@ function onPhone(): boolean {
   return test.info().project.name === "phone";
 }
 
+/** Time of day is a dropdown at every size; sport and length only on phones. */
+function isDropdown(filter: Filter): boolean {
+  return onPhone() || filter === "Time of day";
+}
+
 async function choose(page: Page, filter: Filter, option: string) {
-  if (onPhone()) {
+  if (isDropdown(filter)) {
     await page.getByRole("button", { name: new RegExp(`${filter}$`) }).click();
     await page.getByRole("option", { name: new RegExp(`^${option}`) }).click();
   } else {
@@ -40,11 +45,11 @@ async function choose(page: Page, filter: Filter, option: string) {
 }
 
 async function expectChosen(page: Page, filter: Filter, option: string) {
-  if (onPhone()) {
-    // The dropdown is named by its value, then its label.
+  if (isDropdown(filter)) {
+    // Its button shows the value, whatever names it.
     await expect(
-      page.getByRole("button", { name: `${option} ${filter}` }),
-    ).toBeVisible();
+      page.getByRole("button", { name: new RegExp(`${filter}$`) }),
+    ).toContainText(option);
   } else {
     await expect(
       page
