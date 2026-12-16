@@ -29,9 +29,9 @@ const minutesAgo = (m: number) => new Date(NOW.getTime() - m * 60_000);
 let userIds: string[] = [];
 let personIds: string[] = [];
 
-async function createAccount(phone: string) {
+async function createAccount() {
   const id = randomUUID();
-  await db.insert(authUsers).values({ id, phone });
+  await db.insert(authUsers).values({ id });
   userIds.push(id);
   return id;
 }
@@ -65,7 +65,7 @@ let dana: string;
 let eli: string;
 
 beforeEach(async () => {
-  whitfields = await createAccount("17205550117");
+  whitfields = await createAccount();
   dana = await createPerson("Dana", whitfields);
   eli = await createPerson("Eli", whitfields);
 });
@@ -164,7 +164,7 @@ describe("findSessionPerson", () => {
   it("returns expired when the session belongs to a different user", async () => {
     const session = await createSession(whitfields);
     await chooseSessionPerson(db, session, dana, NOW);
-    const stranger = await createAccount("13035550142");
+    const stranger = await createAccount();
 
     expect(
       await findSessionPerson(
@@ -188,7 +188,7 @@ describe("findSessionPerson", () => {
   it("returns no-person when the chosen person was moved to another account", async () => {
     const session = await createSession(whitfields);
     await chooseSessionPerson(db, session, eli, NOW);
-    const elisOwnPhone = await createAccount("17205550199");
+    const elisOwnPhone = await createAccount();
     await db
       .update(people)
       .set({ authUserId: elisOwnPhone })
@@ -244,7 +244,7 @@ describe("chooseSessionPerson", () => {
 
   it("refuses a person linked to a different account", async () => {
     const session = await createSession(whitfields);
-    const other = await createAccount("13035550142");
+    const other = await createAccount();
     const maria = await createPerson("Maria", other, "+13035550142");
 
     expect(await chooseSessionPerson(db, session, maria, NOW)).toBe(false);
@@ -252,7 +252,7 @@ describe("chooseSessionPerson", () => {
 
   it("writes no row when it refuses a person from a different account", async () => {
     const session = await createSession(whitfields);
-    const other = await createAccount("13035550142");
+    const other = await createAccount();
     const maria = await createPerson("Maria", other, "+13035550142");
 
     await chooseSessionPerson(db, session, maria, NOW);
@@ -280,7 +280,7 @@ describe("chooseSessionPerson", () => {
 
   it("refuses when the user id doesn't own the session", async () => {
     const session = await createSession(whitfields);
-    const stranger = await createAccount("13035550142");
+    const stranger = await createAccount();
 
     expect(
       await chooseSessionPerson(
@@ -295,7 +295,7 @@ describe("chooseSessionPerson", () => {
   it("keeps the existing choice when a refused choice targets the same session", async () => {
     const session = await createSession(whitfields);
     await chooseSessionPerson(db, session, dana, NOW);
-    const other = await createAccount("13035550142");
+    const other = await createAccount();
     const maria = await createPerson("Maria", other, "+13035550142");
 
     await chooseSessionPerson(db, session, maria, NOW);

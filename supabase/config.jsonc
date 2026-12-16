@@ -303,13 +303,18 @@
     "sms": {
       // Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
       // To block new signups only, set enable_signup = false under [auth] instead.
-      "enabled": false,
+      // Phone sign-in (decided 2026-12-15). Codes go out through the
+      // send_sms hook below, not an SMS provider.
+      "enabled": true,
       // If enabled, users need to confirm their phone number before signing in.
       "enable_confirmations": false,
       // Template for sending OTP to users
       "template": "Your code is {{ .Code }}",
-      // Controls the minimum amount of time that must pass before sending another sms otp.
-      "max_frequency": "5s",
+      // One code per number every 60 s (Supabase's per-phone limit).
+      "max_frequency": "60s",
+      // Codes last 5 minutes: switching apps to read a text takes time.
+      // Applies to the hosted project; the local stack always uses 6000 s.
+      "otp_expiry": 300,
 
       // Use pre-defined map of phone number to OTP for testing.
       // Keys are the phone number with country code and without the + prefix.
@@ -318,12 +323,15 @@
       // },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+      // A placeholder, never used: the local CLI turns phone sign-in off
+      // unless some provider is enabled, but Supabase Auth sends every code
+      // through the send_sms hook instead when the hook is on. Real Twilio
+      // keys, when set, belong to our code sender, not here.
       "twilio": {
-        "enabled": false,
-        "account_sid": "",
-        "message_service_sid": "",
-        // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
-        "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)",
+        "enabled": true,
+        "account_sid": "placeholder-local-only",
+        "message_service_sid": "placeholder-local-only",
+        "auth_token": "placeholder-local-only",
       },
     },
 
@@ -335,6 +343,20 @@
       "timebox": "1h",
       // Force log out if the user has been inactive longer than the specified duration.
       // "inactivity_timeout": "8h"
+    },
+
+    "hook": {
+      // Supabase calls our Next.js route with each code; the route hands it
+      // to the code sender (the on-screen dev panel, or Twilio). Docker
+      // reaches the dev server on the host through host.docker.internal.
+      "send_sms": {
+        "enabled": true,
+        "uri": "http://host.docker.internal:3000/api/auth/send-sms",
+        // Local stack only, like its well-known JWT secret: it signs requests
+        // from Docker to localhost. The hosted hook has its own secret, set
+        // in the dashboard and in Vercel's SEND_SMS_HOOK_SECRETS.
+        "secrets": "v1,whsec_lNAE86+Bzg4Vjq5fYj8mGWmiYWS/LS0Ul09eDcxKvho=",
+      },
     },
 
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.

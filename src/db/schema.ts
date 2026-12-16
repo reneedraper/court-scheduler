@@ -199,3 +199,16 @@ export const bookings = pgTable(
     ),
   ],
 ).enableRLS();
+
+/**
+ * The on-screen dev panel's codes, one per phone. The send_sms hook writes
+ * the code here instead of texting it, and the request that asked for it
+ * takes it (reading deletes it), so only the browser that asked sees it.
+ * Unused when codes go out by Twilio.
+ */
+export const devCodes = pgTable("dev_codes", {
+  phoneE164: text("phone_e164").primaryKey(),
+  code: text().notNull(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+  createdAt,
+}).enableRLS();

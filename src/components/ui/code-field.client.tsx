@@ -16,6 +16,8 @@ type CodeFieldProps = {
   errorMessage?: string;
   isInvalid?: boolean;
   name?: string;
+  /** Focus on mount: only when the code is the one thing left to fill in. */
+  autoFocus?: boolean;
 };
 
 export function CodeField({
@@ -24,11 +26,13 @@ export function CodeField({
   errorMessage,
   isInvalid,
   name = "code",
+  autoFocus,
 }: CodeFieldProps) {
   const styles = fieldStyles();
   return (
     <AriaTextField
       name={name}
+      autoFocus={autoFocus}
       isRequired
       isInvalid={isInvalid}
       inputMode="numeric"
