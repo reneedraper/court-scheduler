@@ -6,22 +6,22 @@ import { CourtLayout } from "@/components/ui/court-layout";
 const STEPS = [
   {
     title: "Pick a time",
-    body: "Choose tennis or pickleball, a day and a time. You see open courts at both clubs in one list.",
+    body: "Choose tennis or pickleball, a day and a time. Every open court at both clubs appears in one list, in a perfectly ordinary order.",
   },
   {
-    title: "Say who’s playing",
-    body: "Your name and mobile number. We text you a code to check it’s really you.",
+    title: "Answer these questions",
+    body: "What is your name? What is your phone number? We then text you a code, which is the third question. Get it right and you may cross.",
   },
   {
     title: "We book it",
-    body: "Deuce picks the best open court at Northside or Riverside and books it while you watch.",
+    body: "Deuce picks the best open court at Northside or Riverside and books it while you watch a small ball being hit back and forth. This is the exciting bit.",
   },
 ] as const;
 
 const STATS = [
-  ["2", "clubs"],
-  ["2", "sports"],
-  ["1", "list of times"],
+  ["2", "clubs, both real"],
+  ["2", "sports, neither of them croquet"],
+  ["0", "inquisitions, expected or otherwise"],
 ] as const;
 
 export default function Home() {
@@ -41,14 +41,16 @@ export default function Home() {
         left={
           <div className="flex flex-col gap-6">
             <p className="font-display text-sm font-bold tracking-widest text-ball uppercase">
-              Northside Racquet Club · Riverside Sports Center
+              Northside Racquet Club · Riverside Sports Center ·{" "}
+              <span className="whitespace-nowrap">No relation</span>
             </p>
             <h1 className="font-display text-6xl leading-[0.9] font-black text-balance uppercase lg:text-8xl">
               Two clubs. One court.
             </h1>
             <p className="max-w-prose text-lg text-pretty text-line/90">
               Deuce finds an open tennis or pickleball court at either club and
-              books it for you. No more calling two front desks.
+              books it for you. Nobody has to telephone a front desk, wait on
+              hold, or be asked anything about swallows.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link
@@ -66,7 +68,7 @@ export default function Home() {
             </div>
             <dl className="mt-2 grid grid-cols-3 gap-4 border-t-2 border-line/40 pt-6">
               {STATS.map(([value, label]) => (
-                <div key={label} className="flex flex-col-reverse">
+                <div key={label} className="flex flex-col-reverse justify-end">
                   <dt className="text-sm text-line/80">{label}</dt>
                   <dd className="font-display text-5xl font-black text-ball tabular-nums">
                     {value}
@@ -115,9 +117,12 @@ export default function Home() {
                 About Deuce
               </h2>
               <p className="text-pretty text-line/80">
-                Started in 2026 by players who were tired of being put on hold
-                by two front desks. We think booking a court should take less
-                time than tying your shoes.
+                Deuce was founded in 2026 by a committee of players who had
+                spent eleven years on hold to two front desks. The committee has
+                since been dissolved, re-formed as a slightly different
+                committee, and asked to leave the clubhouse. Our head office is
+                a perfectly respectable shed, and we&rsquo;ll thank you not to
+                mention the goat.
               </p>
             </section>
           </div>

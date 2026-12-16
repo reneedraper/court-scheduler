@@ -14,9 +14,9 @@ export default function TimesMockup() {
   return (
     <AppShell headerAction={<MyBookingsLink />}>
       <ScreenTitle>Book a court</ScreenTitle>
-      <div className="flex flex-wrap items-end gap-x-8 gap-y-6">
+      <div className="flex flex-col items-start gap-6">
         <SportPicker />
-        <div className="min-w-0">
+        <div className="max-w-full min-w-0">
           <DayPicker days={DAYS} />
         </div>
       </div>
