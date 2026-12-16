@@ -4,6 +4,8 @@ import type { Db } from "@/db/client";
 
 import type { ClubAdapter } from "./adapter";
 import { createNorthsideAdapter } from "./northside/adapter";
+import { createNorthsideClient } from "./northside/client";
+import { referenceCache, withReferenceCache } from "./reference-cache";
 import { createRiversideAdapter } from "./riverside/adapter";
 import { createRiversideClient } from "./riverside/client";
 import { createRiversideMemberStore } from "./riverside/member-sync";
@@ -24,12 +26,20 @@ export interface ClubConfig {
  * vendor is one new folder and one line here.
  */
 const factories: Record<string, (club: ClubConfig, db: Db) => ClubAdapter> = {
-  "northside-v1": (club) =>
-    createNorthsideAdapter({
+  "northside-v1": (club) => {
+    const config = {
       clubId: club.id,
       baseUrl: club.baseUrl,
       apiKey: club.apiKey,
-    }),
+    };
+    const client = withReferenceCache(
+      createNorthsideClient(config),
+      referenceCache,
+      cacheScope(club),
+      ["listCourts", "listReservationTypes"],
+    );
+    return createNorthsideAdapter(config, client);
+  },
   "riverside-v1": (club, db) => {
     const config = {
       clubId: club.id,
@@ -37,13 +47,23 @@ const factories: Record<string, (club: ClubConfig, db: Db) => ClubAdapter> = {
       apiKey: club.apiKey,
       timeZone: club.timeZone,
     };
-    const client = createRiversideClient(config);
+    const client = withReferenceCache(
+      createRiversideClient(config),
+      referenceCache,
+      cacheScope(club),
+      ["getFacility", "listActivities"],
+    );
     return createRiversideAdapter(config, {
       client,
       members: createRiversideMemberStore(db, club.id, client),
     });
   },
 };
+
+/** Keeps each club's cached reference data apart; never the API key. */
+function cacheScope(club: ClubConfig): string {
+  return `${club.id}|${club.baseUrl}`;
+}
 
 export function createClubAdapter(club: ClubConfig, db: Db): ClubAdapter {
   const factory = factories[club.adapter];
