@@ -1,26 +1,106 @@
 @import "tailwindcss";
+@plugin "tailwindcss-react-aria-components";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Hard court design tokens.
+ * Court things (panels, cards, inputs) are sharp rectangles: rounded-court.
+ * Ball things (time pills, badges, primary buttons) are full pills: rounded-full.
+ */
+@theme {
+  --color-court: #2858a0;
+  --color-court-hover: #1f4a8a;
+  --color-court-deep: #1a3d73;
+  --color-surround: #3b7548;
+  --color-surround-deep: #2e5e39;
+  --color-line: #ffffff;
+  --color-ball: #dcf24b;
+  --color-ball-hover: #c9e032;
+  --color-ink: #0f2340;
+  --color-out: #b2442a;
+  --color-out-hover: #963822;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --radius-court: 4px;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --animate-rally-ball: rally-ball 1.2s ease-in-out infinite alternate;
+  --animate-rally-left: rally-left 1.2s ease-in-out infinite alternate;
+  --animate-rally-right: rally-right 1.2s ease-in-out infinite alternate;
+  --animate-calm-pulse: calm-pulse 2s ease-in-out infinite;
+
+  /* Offsets are CSS px on RallyLoader's 224 × 126 px stage. */
+  @keyframes rally-ball {
+    0% {
+      transform: translate(-64px, 8px);
+    }
+    50% {
+      transform: translate(0, -25px);
+    }
+    100% {
+      transform: translate(64px, 8px);
+    }
+  }
+
+  /* Each paddle swings as the ball reaches it. */
+  @keyframes rally-left {
+    0%,
+    8% {
+      transform: rotate(-28deg);
+    }
+    30%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @keyframes rally-right {
+    0%,
+    70% {
+      transform: rotate(0deg);
+    }
+    92%,
+    100% {
+      transform: rotate(28deg);
+    }
+  }
+
+  @keyframes calm-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --font-display: var(--font-big-shoulders), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-surround);
+    /* Keeps focused items clear of sticky bottom actions like "Book". */
+    scroll-padding-bottom: 6rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button,
+  input,
+  label,
+  summary,
+  [role="radio"] {
+    touch-action: manipulation;
+  }
+
+  body {
+    @apply bg-surround font-sans text-line;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ball;
+  }
 }
