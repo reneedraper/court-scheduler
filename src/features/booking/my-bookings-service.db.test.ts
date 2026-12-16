@@ -20,6 +20,7 @@ import * as schema from "@/db/schema";
 import { bookings, clubs, people } from "@/db/schema";
 import type { E164 } from "@/features/identity/phone";
 
+import { findGuardrail } from "./ledger-service";
 import {
   cancelMyBooking,
   syncMyBookings,
@@ -395,5 +396,104 @@ describe("cancelling a booking", () => {
     const outcome = await cancelMyBooking(deps(), personId, b.id);
 
     expect([outcome, club.cancelCalls]).toEqual([{ kind: "cancelled" }, []]);
+  });
+});
+
+describe("guardrails before booking", () => {
+  const NINE = at("2026-12-17", "09:00");
+  const TEN = NINE.add({ hours: 1 });
+
+  it("allows a free time", async () => {
+    const personId = await person();
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toBeNull();
+  });
+
+  it("says same when they already have this exact time", async () => {
+    const personId = await person();
+    await booking(personId, { status: "confirmed", start: NINE });
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toEqual({
+      kind: "same",
+    });
+  });
+
+  it("says same when that time is still pending", async () => {
+    const personId = await person();
+    await booking(personId, { status: "pending", start: NINE });
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toEqual({
+      kind: "same",
+    });
+  });
+
+  it("says overlap when another booking overlaps by half an hour", async () => {
+    const personId = await person();
+    await booking(personId, {
+      status: "confirmed",
+      start: NINE.add({ minutes: 30 }),
+    });
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toEqual({
+      kind: "overlap",
+    });
+  });
+
+  it("allows a time that starts as another booking ends", async () => {
+    const personId = await person();
+    await booking(personId, { status: "confirmed", start: TEN });
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toBeNull();
+  });
+
+  it("ignores a cancelled booking at the same time", async () => {
+    const personId = await person();
+    await booking(personId, { status: "cancelled", start: NINE });
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toBeNull();
+  });
+
+  it("says limit at three upcoming bookings", async () => {
+    const personId = await person();
+    for (const day of ["2026-12-18", "2026-12-19", "2026-12-20"]) {
+      await booking(personId, { status: "confirmed", start: at(day, "09:00") });
+    }
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toEqual({
+      kind: "limit",
+      max: 3,
+    });
+  });
+
+  it("allows a booking with two upcoming", async () => {
+    const personId = await person();
+    for (const day of ["2026-12-18", "2026-12-19"]) {
+      await booking(personId, { status: "confirmed", start: at(day, "09:00") });
+    }
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toBeNull();
+  });
+
+  it("doesn't count bookings that are over toward the limit", async () => {
+    const personId = await person();
+    await booking(personId, {
+      status: "confirmed",
+      start: at("2026-12-15", "09:00"),
+    });
+    for (const day of ["2026-12-18", "2026-12-19"]) {
+      await booking(personId, { status: "confirmed", start: at(day, "09:00") });
+    }
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toBeNull();
+  });
+
+  it("ignores other people's bookings", async () => {
+    const personId = await person();
+    await booking(await person(OTHER_PHONE), {
+      status: "confirmed",
+      start: NINE,
+    });
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toBeNull();
   });
 });

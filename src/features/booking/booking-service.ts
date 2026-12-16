@@ -6,6 +6,7 @@ import { loadClubAdapters, loadClubSummaries } from "@/clubs/load";
 import { db } from "@/db/client";
 import { createCircuitBreaker } from "@/features/availability/circuit-breaker-service";
 
+import { findGuardrail, type Guardrail } from "./ledger-service";
 import {
   cancelMyBooking,
   syncMyBookings,
@@ -26,6 +27,7 @@ export type {
   BookingRequest,
   CancelOutcome,
   CheckOutcome,
+  Guardrail,
   MyBookings,
 };
 
@@ -42,6 +44,15 @@ export async function checkBookingStatus(
   bookingId: string,
 ): Promise<CheckOutcome> {
   return checkBooking(await appDeps(), personId, bookingId);
+}
+
+/** What would stop the person booking this time, if anything. */
+export async function checkGuardrail(
+  personId: string,
+  start: Temporal.Instant,
+  end: Temporal.Instant,
+): Promise<Guardrail | null> {
+  return findGuardrail(db, personId, start, end, Temporal.Now.instant());
 }
 
 /** The signed-in person's bookings, synced with the clubs. */

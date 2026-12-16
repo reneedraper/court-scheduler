@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { CourtPanel } from "@/components/ui/app-shell";
+import { CourtPanel, ScreenTitle } from "@/components/ui/app-shell";
 import { Banner } from "@/components/ui/banner";
 import { BookingCard } from "@/components/ui/booking-card";
 import { Button } from "@/components/ui/button.client";
@@ -13,6 +13,7 @@ import { RallyLoader } from "@/components/ui/rally-loader";
 import type { Sport } from "@/components/ui/sport";
 import { TimeSlotPicker } from "@/components/ui/time-slot-picker.client";
 import type { BookState } from "@/features/booking/book-actions";
+import type { Guardrail } from "@/features/booking/booking-service";
 import { bookHref } from "@/features/availability/time-list-links";
 
 type StepOf<S extends BookState["step"]> = Extract<BookState, { step: S }>;
@@ -206,6 +207,66 @@ export function NotBookedScreen({
       >
         See all open times
       </Link>
+    </>
+  );
+}
+
+const BLOCKED: Record<
+  Guardrail["kind"],
+  { title: string; message: string; toBookings: boolean }
+> = {
+  same: {
+    title: "You’ve got this one",
+    message: "You already have a booking at this time.",
+    toBookings: true,
+  },
+  overlap: {
+    title: "You’re already booked then",
+    message:
+      "You have another booking at an overlapping time. Cancel it in My bookings, or pick another time.",
+    toBookings: false,
+  },
+  limit: {
+    title: "You have 3 bookings coming up",
+    message:
+      "That’s the most at once. Book again once one has been played or cancelled.",
+    toBookings: false,
+  },
+};
+
+/** Signed in, and a guardrail stops this time: say so before confirming. */
+export function BlockedScreen({
+  guardrail,
+  timesHref,
+}: { guardrail: Guardrail } & TimesLink) {
+  const { title, message, toBookings } = BLOCKED[guardrail.kind];
+  return (
+    <>
+      <ScreenTitle>
+        {guardrail.kind === "limit"
+          ? `You have ${guardrail.max} bookings coming up`
+          : title}
+      </ScreenTitle>
+      <p className="text-lg text-pretty">{message}</p>
+      <div className="flex flex-wrap gap-3">
+        {toBookings ? (
+          <Link href="/my-bookings" className={buttonStyles()}>
+            See my bookings
+          </Link>
+        ) : (
+          <>
+            <Link href={timesHref} className={buttonStyles()}>
+              See open times
+            </Link>
+            <Link
+              href="/my-bookings"
+              className={buttonStyles({ variant: "line" })}
+            >
+              My bookings
+            </Link>
+          </>
+        )}
+      </div>
     </>
   );
 }

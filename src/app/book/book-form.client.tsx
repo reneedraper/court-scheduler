@@ -13,11 +13,13 @@ import { PhoneField } from "@/components/ui/phone-field.client";
 import { TextField } from "@/components/ui/text-field.client";
 import type { Sport } from "@/components/ui/sport";
 import { bookAction, type BookState } from "@/features/booking/book-actions";
+import type { Guardrail } from "@/features/booking/booking-service";
 import { bookHref } from "@/features/availability/time-list-links";
 import { CodeStep } from "@/features/identity/code-step.client";
 import { signOutAction } from "@/features/identity/sign-in-actions";
 
 import {
+  BlockedScreen,
   BookedScreen,
   ConfirmingScreen,
   NotBookedScreen,
@@ -33,6 +35,8 @@ type BookFormProps = {
   timesHref: string;
   /** The signed-in person's name, or null. */
   signedInAs: string | null;
+  /** What stops a signed-in person booking this time, if anything. */
+  guardrail: Guardrail | null;
 };
 
 /**
@@ -45,10 +49,15 @@ export function BookForm({
   summary,
   timesHref,
   signedInAs,
+  guardrail,
 }: BookFormProps) {
   const [state, formAction, pending] = useActionState<BookState, FormData>(
     bookAction,
-    signedInAs ? { step: "confirm" } : { step: "details" },
+    guardrail
+      ? { step: "blocked", guardrail }
+      : signedInAs
+        ? { step: "confirm" }
+        : { step: "details" },
   );
 
   const slotInputs = (
@@ -86,6 +95,10 @@ export function BookForm({
     return (
       <NotBookedScreen state={state} sport={slot.sport} timesHref={timesHref} />
     );
+  }
+
+  if (state.step === "blocked") {
+    return <BlockedScreen guardrail={state.guardrail} timesHref={timesHref} />;
   }
 
   if (state.step === "unavailable") {

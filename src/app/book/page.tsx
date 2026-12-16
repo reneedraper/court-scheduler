@@ -14,6 +14,7 @@ import {
   describeBookQuery,
   parseBookQuery,
 } from "@/features/booking/book-query";
+import { checkGuardrail } from "@/features/booking/booking-service";
 import { getCurrentPerson } from "@/features/identity/current-person";
 
 import { BookForm } from "./book-form.client";
@@ -74,6 +75,15 @@ async function Book({
   }
 
   const { query } = result;
+  // Signed in: say now if they can't book it, before the confirm step.
+  // Signed out we don't know who they are until the code (no lookups
+  // before it), so the booking itself checks. It's the form's starting
+  // state only: signing in with the code re-renders this page, and a
+  // booking just made must not turn into "you've got this one".
+  const guardrail = person
+    ? await checkGuardrail(person.id, query.start, query.end)
+    : null;
+
   const { dateLabel, timeLabel } = describeBookQuery(query, timeZone);
   const day = query.start.toZonedDateTimeISO(timeZone).toPlainDate();
   return (
@@ -88,6 +98,7 @@ async function Book({
       summary={`${SPORT_LABEL[query.sport]} · ${dateLabel} · ${timeLabel}`}
       timesHref={timesHref({ date: day.toString(), sport: query.sport })}
       signedInAs={person ? `${person.firstName} ${person.lastName}` : null}
+      guardrail={guardrail}
     />
   );
 }

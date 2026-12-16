@@ -31,6 +31,7 @@ import {
   requestBooking,
   type BookingOutcome,
   type BookingRequest,
+  type Guardrail,
 } from "./booking-service";
 import type { BookingView } from "./ledger-service";
 
@@ -77,7 +78,12 @@ export type BookState =
       nearest: TimeChoiceGroup[];
     }
   /** The time in the form can't be booked (stale or edited). */
-  | { step: "unavailable" };
+  | { step: "unavailable" }
+  /**
+   * Signed in, and a guardrail stops this time (limit, overlap, or they
+   * have it already). Only ever the starting state, set by the page.
+   */
+  | { step: "blocked"; guardrail: Guardrail };
 
 /** What the booked screen's ticket shows, formatted in the club's zone. */
 export interface BookedCard {

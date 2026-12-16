@@ -127,6 +127,53 @@ export async function placeHold(
   }
 }
 
+export type Guardrail =
+  /** They already have MAX_UPCOMING upcoming bookings. */
+  | { kind: "limit"; max: number }
+  /** They already have this exact time (any status that holds it). */
+  | { kind: "same" }
+  /** They have another booking that overlaps it. */
+  | { kind: "overlap" };
+
+/**
+ * What would stop this person booking this time, checked before they
+ * confirm. placeHold checks the same rules again, under locks, since
+ * this read can go stale.
+ */
+export async function findGuardrail(
+  db: Db,
+  personId: string,
+  start: Temporal.Instant,
+  end: Temporal.Instant,
+  now: Temporal.Instant,
+): Promise<Guardrail | null> {
+  const rows = await db
+    .select({ startsAt: bookings.startsAt, endsAt: bookings.endsAt })
+    .from(bookings)
+    .where(
+      and(
+        eq(bookings.personId, personId),
+        inArray(bookings.status, ACTIVE),
+        gt(bookings.endsAt, toDate(now)),
+      ),
+    );
+  const from = start.epochMilliseconds;
+  const to = end.epochMilliseconds;
+  const same = rows.some(
+    (r) => r.startsAt.getTime() === from && r.endsAt.getTime() === to,
+  );
+  if (same) return { kind: "same" };
+  if (
+    rows.some((r) => r.startsAt.getTime() < to && from < r.endsAt.getTime())
+  ) {
+    return { kind: "overlap" };
+  }
+  const upcoming = rows.filter(
+    (r) => r.startsAt.getTime() > now.epochMilliseconds,
+  ).length;
+  return upcoming >= MAX_UPCOMING ? { kind: "limit", max: MAX_UPCOMING } : null;
+}
+
 /** Records which member record the booking is made under. */
 export async function attachMember(
   db: Db,
