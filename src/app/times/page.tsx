@@ -9,18 +9,9 @@ import { RallyLoader } from "@/components/ui/rally-loader";
 import { SPORT_LABEL } from "@/components/ui/sport";
 import { getOpenTimes } from "@/features/availability/availability-service";
 import {
-  chooseLength,
-  lengthsOf,
-  withLength,
-} from "@/features/availability/merge";
-import {
-  bookableDays,
-  dayChoice,
   longDate,
   parseTimeListQuery,
-  partOfDayChoices,
-  partsOfDayAhead,
-  timeChoiceGroups,
+  timeListView,
 } from "@/features/availability/time-list";
 
 import { TimeList } from "./time-list.client";
@@ -76,15 +67,11 @@ async function Times({
   } = parseTimeListQuery(params, today);
   const { slots, unavailable } = await getOpenTimes(date, sport);
 
-  const length = chooseLength(slots, askedLength) ?? undefined;
-  const shownSlots = length === undefined ? [] : withLength(slots, length);
-  const groups = timeChoiceGroups(shownSlots, timeZone);
-  // The clubs already leave out times that have started, so only the
-  // filter needs telling which parts of today are over.
-  const partChoices = partOfDayChoices(
-    shownSlots,
+  const view = timeListView(
+    slots,
+    { date, ...(askedLength === undefined ? {} : { length: askedLength }) },
+    now,
     timeZone,
-    partsOfDayAhead(date, now, timeZone),
   );
   const names = new Map(clubs.map((club) => [club.id, club.name]));
   const noneAnswering = unavailable.length === clubs.length;
@@ -93,12 +80,8 @@ async function Times({
     <TimeList
       sport={sport}
       date={date.toString()}
-      length={length}
-      days={bookableDays(today).map(dayChoice)}
-      lengths={lengthsOf(slots)}
+      {...view}
       part={part}
-      partChoices={partChoices}
-      groups={groups}
       emptyMessage={
         noneAnswering
           ? "No club is answering right now, so there are no times to show. Try again in a minute."

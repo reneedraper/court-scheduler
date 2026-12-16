@@ -42,7 +42,14 @@ type TimeListProps = Filters & {
   emptyMessage: string;
   /** Club notices, e.g. one that isn't answering. */
   notices?: ReactNode;
+  /**
+   * Where filters and the Book button go. Only the mockup changes them,
+   * so it can show this very component without leaving /mockups.
+   */
+  paths?: { times: string; book: string };
 };
+
+const APP_PATHS = { times: "/times", book: "/book" };
 
 /**
  * The filters live in the URL, so a shared or reloaded link shows the same
@@ -62,6 +69,7 @@ export function TimeList({
   groups,
   emptyMessage,
   notices,
+  paths = APP_PATHS,
 }: TimeListProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -96,7 +104,7 @@ export function TimeList({
   function show(next: Filters) {
     startTransition(() => {
       setShown(next);
-      router.replace(timesHref({ ...next, part: chosenPart }), {
+      router.replace(timesHref({ ...next, part: chosenPart }, paths.times), {
         scroll: false,
       });
     });
@@ -107,7 +115,11 @@ export function TimeList({
     setChosenPart(next);
     // Native history: Next keeps its router in step, and the page isn't
     // fetched again (docs: linking-and-navigating, Native History API).
-    window.history.replaceState(null, "", timesHref({ ...shown, part: next }));
+    window.history.replaceState(
+      null,
+      "",
+      timesHref({ ...shown, part: next }, paths.times),
+    );
   }
 
   const showSport = (next: Sport) => show({ sport: next, date: shown.date });
@@ -128,7 +140,7 @@ export function TimeList({
   const bookButton = (className: string) =>
     selected ? (
       <Link
-        href={bookHref(sport, selected)}
+        href={bookHref(sport, selected, paths.book)}
         className={buttonStyles({ size: "lg", fullWidth: true, className })}
       >
         {/* The pills show starts; the range lives here. */}

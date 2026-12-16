@@ -2,8 +2,6 @@ import Link from "next/link";
 
 const SCREENS = [
   ["times", "Times"],
-  ["times-compact", "Times (compact)"],
-  ["times-desktop", "Times (desktop)"],
   ["book", "Book form"],
   ["code", "Code"],
   ["confirming", "Confirming"],

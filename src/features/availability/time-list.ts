@@ -5,7 +5,10 @@ import { Temporal } from "temporal-polyfill";
 import { SPORTS, type Sport } from "@/clubs/adapter";
 
 import {
+  chooseLength,
   groupByPartOfDay,
+  lengthsOf,
+  withLength,
   PARTS_OF_DAY,
   partOfDay,
   type MergedSlot,
@@ -258,4 +261,45 @@ function tidyTime(text: string): string {
 
 function toDate(instant: Temporal.Instant): Date {
   return new Date(instant.epochMilliseconds);
+}
+
+/** Everything the time list shows for one day and sport. */
+export interface TimeListView {
+  /** The length shown: the one asked for if the list has it, else the shortest. */
+  length?: number;
+  /** Every length the list has. */
+  lengths: number[];
+  days: DayChoice[];
+  /** The shown length's times, by part of day. */
+  groups: TimeChoiceGroup[];
+  partChoices: PartOfDayChoice[];
+}
+
+/**
+ * The time list's contents from every open slot of the day and sport. The
+ * /times page and its mockup both build the list with this, so the mockup
+ * shows what the app shows.
+ */
+export function timeListView(
+  slots: readonly MergedSlot[],
+  query: Pick<TimeListQuery, "date" | "length">,
+  now: Temporal.Instant,
+  timeZone: string,
+): TimeListView {
+  const today = now.toZonedDateTimeISO(timeZone).toPlainDate();
+  const length = chooseLength(slots, query.length) ?? undefined;
+  const shown = length === undefined ? [] : withLength(slots, length);
+  return {
+    ...(length === undefined ? {} : { length }),
+    lengths: lengthsOf(slots),
+    days: bookableDays(today).map(dayChoice),
+    groups: timeChoiceGroups(shown, timeZone),
+    // The clubs already leave out times that have started, so only the
+    // filter needs telling which parts of today are over.
+    partChoices: partOfDayChoices(
+      shown,
+      timeZone,
+      partsOfDayAhead(query.date, now, timeZone),
+    ),
+  };
 }

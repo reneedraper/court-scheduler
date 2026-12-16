@@ -45,6 +45,8 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 | Tablets and desktops (`md` and up): two panes, from the Times (desktop) mockup. Left, sticky: sport, length, time of day and a "Your booking" card holding the Book button. Right: the day strip and the times in Morning / Afternoon / Evening columns. `/times` uses the full-width shell | Decided | Every choice and the Book button stay in view while the times scroll; asked for by the user 2026-12-16 |
 | Time of day is a dropdown at every size (phones and desktops share one control); sport and length stay pills on desktop | Decided | Matches the desktop mockup; the pill row was the widest control |
 
+| The Times mockup renders the real `TimeList` with fake data, built by the same `timeListView` as `/times`; Times (compact) and Times (desktop) were removed (in git history) | Decided | The mockup can't drift from the app: phones see the compact layout, desktops the two panes. Asked for by the user 2026-12-16 |
+
 ## Architecture
 
 | Decision                                                                                                                                                                           | Status  | Why, briefly                                                                                                                                                                  |

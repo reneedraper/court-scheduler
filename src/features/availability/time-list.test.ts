@@ -10,6 +10,7 @@ import {
   partOfDayChoices,
   partsOfDayAhead,
   timeChoiceGroups,
+  timeListView,
 } from "./time-list";
 import { bookHref, timesHref } from "./time-list-links";
 
@@ -310,6 +311,68 @@ describe("timeChoiceGroups", () => {
       start: "2026-12-17T16:00:00Z",
       end: "2026-12-17T17:00:00Z",
     });
+  });
+});
+
+describe("timeListView", () => {
+  /** 6 AM Wednesday in Denver: every part of Thursday is still ahead. */
+  const NOW = TODAY.toZonedDateTime({
+    timeZone: TZ,
+    plainTime: Temporal.PlainTime.from("06:00"),
+  }).toInstant();
+  const slots = [row("09:00", 45), row("09:00", 90), row("18:00", 45)];
+
+  function startsOf(view: ReturnType<typeof timeListView>): string[] {
+    return view.groups.flatMap((g) => g.slots.map((slot) => slot.startLabel));
+  }
+
+  it("shows the shortest length when none is asked for", () => {
+    const view = timeListView(slots, { date: THURSDAY }, NOW, TZ);
+
+    expect(view.length).toBe(45);
+  });
+
+  it("shows only the times of the length asked for", () => {
+    const view = timeListView(slots, { date: THURSDAY, length: 90 }, NOW, TZ);
+
+    expect(startsOf(view)).toEqual([`9:00${NB}AM`]);
+  });
+
+  it("falls back to the shortest length when the asked one isn't there", () => {
+    const view = timeListView(slots, { date: THURSDAY, length: 60 }, NOW, TZ);
+
+    expect(view.length).toBe(45);
+  });
+
+  it("lists every length the day has", () => {
+    expect(timeListView(slots, { date: THURSDAY }, NOW, TZ).lengths).toEqual([
+      45, 90,
+    ]);
+  });
+
+  it("counts the shown length's times in the time-of-day choices", () => {
+    const view = timeListView(slots, { date: THURSDAY }, NOW, TZ);
+
+    expect(view.partChoices.map((c) => [c.value, c.count])).toEqual([
+      ["morning", 1],
+      ["afternoon", 0],
+      ["evening", 1],
+    ]);
+  });
+
+  it("offers the bookable days from today in the club's zone", () => {
+    const view = timeListView(slots, { date: THURSDAY }, NOW, TZ);
+
+    expect([view.days[0]?.value, view.days.length]).toEqual([
+      "2026-12-16",
+      BOOKABLE_DAYS,
+    ]);
+  });
+
+  it("has no length and no times when the day has no slots", () => {
+    const view = timeListView([], { date: THURSDAY }, NOW, TZ);
+
+    expect([view.length, view.groups]).toEqual([undefined, []]);
   });
 });
 
