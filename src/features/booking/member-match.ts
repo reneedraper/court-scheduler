@@ -49,16 +49,13 @@ export function matchByPhone(
 }
 
 /**
- * A member number typed on the form is trusted only when the record also
- * has the verified phone or the same name, so a number alone can't book
- * under someone else's record.
+ * A member number typed on the form is trusted only when the record has
+ * the verified phone. The name alone isn't proof: anyone can type a
+ * member's name and number (security review, 2026-12-16). Someone whose
+ * club still has an old phone books under a new record instead.
  */
-export function trustMemberId(
-  person: PersonName,
-  phone: E164,
-  member: ClubMember,
-): boolean {
-  return member.phoneE164 === phone || sameName(member, person);
+export function trustMemberId(phone: E164, member: ClubMember): boolean {
+  return member.phoneE164 === phone;
 }
 
 /**

@@ -138,27 +138,20 @@ describe("trustMemberId", () => {
   it("trusts a record with the verified phone under another first name", () => {
     expect(
       trustMemberId(
-        { firstName: "Bob", lastName: "Stone" },
         DANA_PHONE,
         member({ firstName: "Robert", lastName: "Stone" }),
       ),
     ).toBe(true);
   });
 
-  it("trusts a record with the same name and an old phone", () => {
-    expect(
-      trustMemberId(DANA, OTHER_PHONE, member({ phoneE164: DANA_PHONE })),
-    ).toBe(true);
+  it("refuses a record with the same name but another phone", () => {
+    expect(trustMemberId(OTHER_PHONE, member({ phoneE164: DANA_PHONE }))).toBe(
+      false,
+    );
   });
 
-  it("refuses a record with neither the phone nor the name", () => {
-    expect(
-      trustMemberId(
-        { firstName: "Pat", lastName: "Lee" },
-        OTHER_PHONE,
-        member(),
-      ),
-    ).toBe(false);
+  it("refuses a record with no phone", () => {
+    expect(trustMemberId(DANA_PHONE, member({ phoneE164: null }))).toBe(false);
   });
 });
 

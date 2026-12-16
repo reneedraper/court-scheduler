@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import type { ClubAdapter, ClubMember } from "@/clubs/adapter";
 import type { Db } from "@/db/client";
@@ -13,8 +13,8 @@ import { matchByPhone, pickDuplicate, trustMemberId } from "./member-match";
 // only after their phone is verified (decisions.md: never show other
 // members' details). The ladder, per club:
 //   1. a record already linked to the person (no club call),
-//   2. the member number they typed, if the club knows it and it has
-//      their phone or name,
+//   2. the member number they typed, if the club knows it, it has their
+//      verified phone, and no other person of ours books under it,
 //   3. members on their verified phone with their name,
 //   4. nobody on the phone: create one, but only at the club we book.
 // Members on the phone under another name block that club: no guessing,
@@ -88,7 +88,11 @@ export async function resolveIdentities(
       try {
         if (memberId) {
           const byId = await adapter.getMember(memberId);
-          if (byId && trustMemberId(person, person.phone, byId)) {
+          if (
+            byId &&
+            trustMemberId(person.phone, byId) &&
+            !(await linkedToSomeoneElse(db, clubId, byId.externalId, person.id))
+          ) {
             return [clubId, { kind: "matches", members: [byId] }];
           }
         }
@@ -211,6 +215,29 @@ export async function createClubMember(
     case "rejected":
       return { kind: "rejected", reason: result.reason };
   }
+}
+
+/**
+ * True when our copy of this club record already belongs to another
+ * person. A second name on the same phone mustn't book under the first
+ * person's record by typing its number.
+ */
+async function linkedToSomeoneElse(
+  db: Db,
+  clubId: string,
+  externalId: string,
+  personId: string,
+): Promise<boolean> {
+  const [row] = await db
+    .select({ personId: clubMembers.personId })
+    .from(clubMembers)
+    .where(
+      and(
+        eq(clubMembers.clubId, clubId),
+        eq(clubMembers.externalId, externalId),
+      ),
+    );
+  return row?.personId != null && row.personId !== personId;
 }
 
 /**

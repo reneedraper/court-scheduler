@@ -382,6 +382,47 @@ describe("booking", () => {
     expect(booked(outcome).memberNumber).not.toBe("20052");
   });
 
+  it("ignores a typed member number with their name but someone else's phone", async () => {
+    river.members.push(
+      clubMember({ externalId: "20053", phoneE164: OTHER_PHONE }),
+    );
+
+    const outcome = await book(await person(), NINE, { memberId: "20053" });
+
+    expect(booked(outcome).memberNumber).not.toBe("20053");
+  });
+
+  it("never links another phone's record to the person who typed its number", async () => {
+    const attacker = await person();
+    river.members.push(
+      clubMember({ externalId: "20054", phoneE164: OTHER_PHONE }),
+    );
+
+    await book(attacker, NINE, { memberId: "20054" });
+
+    const linked = await db
+      .select({ externalId: clubMembers.externalId })
+      .from(clubMembers)
+      .where(eq(clubMembers.personId, attacker));
+    expect(linked.map((r) => r.externalId)).not.toContain("20054");
+  });
+
+  it("won't book a second name on the phone under the first name's record", async () => {
+    const first = await person("Pat", "Lee");
+    river.members.push(clubMember({ externalId: "20055" }));
+    north.down = true;
+    booked(await book(first));
+    const second = await person("Fake", "Two");
+
+    const outcome = await book(
+      second,
+      { start: local("11:00"), end: local("12:00") },
+      { memberId: "20055" },
+    );
+
+    expect(outcome).toEqual({ kind: "name_mismatch" });
+  });
+
   it("refuses when the club has their phone under another name", async () => {
     north.members.push(
       clubMember({ firstName: "Dana", lastName: "Whitfield" }),
