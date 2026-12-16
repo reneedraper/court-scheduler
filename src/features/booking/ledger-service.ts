@@ -5,7 +5,7 @@ import { Temporal } from "temporal-polyfill";
 
 import type { Sport } from "@/clubs/adapter";
 import type { Db } from "@/db/client";
-import { bookings, clubMembers, clubs } from "@/db/schema";
+import { bookings, clubMembers, clubs, people } from "@/db/schema";
 
 // Our own record of every booking, and the "hold" step of the saga. The
 // exclusion constraints on bookings (see the hand-written migration) are
@@ -16,7 +16,11 @@ import { bookings, clubMembers, clubs } from "@/db/schema";
 
 /** Long enough for member creation plus a booking at an 8 s write timeout. */
 export const HOLD_SECONDS = 120;
-/** Guardrail: upcoming bookings one person may have at once. */
+/**
+ * Guardrail: upcoming bookings one phone may have at once, across every
+ * person on it. Per phone, not per person: one verified phone can sign in
+ * under any number of names (security review, 2026-12-16).
+ */
 export const MAX_UPCOMING = 3;
 
 const ACTIVE = ["holding", "pending", "confirmed"] as const;
@@ -38,16 +42,15 @@ export type HoldResult =
   | { kind: "court_taken" }
   /** The person already has an active booking that overlaps. */
   | { kind: "person_overlap" }
-  /** The person already has MAX_UPCOMING upcoming bookings. */
+  /** Their phone already has MAX_UPCOMING upcoming bookings. */
   | { kind: "limit" };
 
 /**
  * Holds the court in our database before we call the club. Expired holds
  * on that court, or the person's own, are cleared first: a constraint
  * can't use "now", and a request that crashed mid-saga must not block a
- * court forever. The upcoming-bookings cap is counted under a per-person
- * advisory lock, since constraints can't count rows.
-
+ * court forever. The upcoming-bookings cap is counted per phone under a
+ * per-phone advisory lock, since constraints can't count rows.
  */
 export async function placeHold(
   db: Db,
@@ -57,13 +60,19 @@ export async function placeHold(
   const at = toDate(now);
   try {
     return await db.transaction(async (tx): Promise<HoldResult> => {
-      // Person first, then court, always in that order. The court lock
+      const [owner] = await tx
+        .select({ phone: people.phoneE164 })
+        .from(people)
+        .where(eq(people.id, hold.personId));
+      if (!owner) throw new Error("placeHold: no such person");
+
+      // Phone first, then court, always in that order. The court lock
       // matters: two inserts racing for one court each wait on the
       // other's uncommitted row through the exclusion constraint, which
       // Postgres ends as a deadlock. Queued on the lock, the second simply
       // sees the first's hold and is refused.
       await tx.execute(
-        sql`select pg_advisory_xact_lock(hashtextextended(${`booking:${hold.personId}`}, 0))`,
+        sql`select pg_advisory_xact_lock(hashtextextended(${`booking-phone:${owner.phone}`}, 0))`,
       );
       await tx.execute(
         sql`select pg_advisory_xact_lock(hashtextextended(${`court:${hold.clubId}:${hold.courtId}`}, 0))`,
@@ -89,9 +98,10 @@ export async function placeHold(
       const [{ upcoming }] = await tx
         .select({ upcoming: sql<number>`count(*)::int` })
         .from(bookings)
+        .innerJoin(people, eq(people.id, bookings.personId))
         .where(
           and(
-            eq(bookings.personId, hold.personId),
+            eq(people.phoneE164, owner.phone),
             inArray(bookings.status, ACTIVE),
             gt(bookings.startsAt, at),
           ),
@@ -128,7 +138,7 @@ export async function placeHold(
 }
 
 export type Guardrail =
-  /** They already have MAX_UPCOMING upcoming bookings. */
+  /** Their phone already has MAX_UPCOMING upcoming bookings. */
   | { kind: "limit"; max: number }
   /** They already have this exact time (any status that holds it). */
   | { kind: "same" }
@@ -147,16 +157,29 @@ export async function findGuardrail(
   end: Temporal.Instant,
   now: Temporal.Instant,
 ): Promise<Guardrail | null> {
-  const rows = await db
-    .select({ startsAt: bookings.startsAt, endsAt: bookings.endsAt })
+  const phoneRows = await db
+    .select({
+      personId: bookings.personId,
+      startsAt: bookings.startsAt,
+      endsAt: bookings.endsAt,
+    })
     .from(bookings)
+    .innerJoin(people, eq(people.id, bookings.personId))
     .where(
       and(
-        eq(bookings.personId, personId),
+        eq(
+          people.phoneE164,
+          db
+            .select({ phone: people.phoneE164 })
+            .from(people)
+            .where(eq(people.id, personId)),
+        ),
         inArray(bookings.status, ACTIVE),
         gt(bookings.endsAt, toDate(now)),
       ),
     );
+  // Same time and overlap are per person; the cap is per phone.
+  const rows = phoneRows.filter((r) => r.personId === personId);
   const from = start.epochMilliseconds;
   const to = end.epochMilliseconds;
   const same = rows.some(
@@ -168,7 +191,7 @@ export async function findGuardrail(
   ) {
     return { kind: "overlap" };
   }
-  const upcoming = rows.filter(
+  const upcoming = phoneRows.filter(
     (r) => r.startsAt.getTime() > now.epochMilliseconds,
   ).length;
   return upcoming >= MAX_UPCOMING ? { kind: "limit", max: MAX_UPCOMING } : null;

@@ -465,6 +465,40 @@ describe("guardrails before booking", () => {
     });
   });
 
+  it("says limit when other people on the same phone have three upcoming", async () => {
+    const personId = await person();
+    for (const day of ["2026-12-18", "2026-12-19", "2026-12-20"]) {
+      await booking(await person(), {
+        status: "confirmed",
+        start: at(day, "09:00"),
+      });
+    }
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toEqual({
+      kind: "limit",
+      max: 3,
+    });
+  });
+
+  it("doesn't count another phone's bookings toward the limit", async () => {
+    const personId = await person();
+    for (const day of ["2026-12-18", "2026-12-19", "2026-12-20"]) {
+      await booking(await person(OTHER_PHONE), {
+        status: "confirmed",
+        start: at(day, "09:00"),
+      });
+    }
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toBeNull();
+  });
+
+  it("allows a time another person on the same phone has booked", async () => {
+    const personId = await person();
+    await booking(await person(), { status: "confirmed", start: NINE });
+
+    expect(await findGuardrail(db, personId, NINE, TEN, NOW)).toBeNull();
+  });
+
   it("allows a booking with two upcoming", async () => {
     const personId = await person();
     for (const day of ["2026-12-18", "2026-12-19"]) {

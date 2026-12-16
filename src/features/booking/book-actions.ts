@@ -267,7 +267,7 @@ function outcomeState(
     case "limit":
       return notBooked(
         `You have ${outcome.max} bookings coming up`,
-        `That’s the most at once. Book again once one has been played or cancelled.`,
+        `That’s the most at once for one phone number, counting everyone who books with it. Book again once one has been played or cancelled.`,
       );
     case "overlap":
       return notBooked(

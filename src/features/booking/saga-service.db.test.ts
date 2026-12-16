@@ -626,6 +626,22 @@ describe("guardrails", () => {
     expect(outcome).toEqual({ kind: "limit", max: 3 });
   });
 
+  it("refuses a fourth upcoming booking for the phone under a new name", async () => {
+    const first = await person("Pat", "Lee");
+    for (const clock of ["08:00", "10:00", "12:00"]) {
+      booked(
+        await book(first, {
+          start: local(clock),
+          end: local(clock).add({ hours: 1 }),
+        }),
+      );
+    }
+
+    const outcome = await book(await person("Fake", "Two"));
+
+    expect(outcome).toEqual({ kind: "limit", max: 3 });
+  });
+
   it("refuses a booking that overlaps one they already have", async () => {
     const personId = await person();
     booked(await book(personId, NINE, { deps: deps({ adapters: [north] }) }));

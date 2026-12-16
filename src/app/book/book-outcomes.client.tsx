@@ -238,7 +238,7 @@ const BLOCKED = {
   limit: {
     title: (max: number) => `You have ${max} bookings coming up`,
     message:
-      "That’s the most at once. Book again once one has been played or cancelled.",
+      "That’s the most at once for one phone number, counting everyone who books with it. Book again once one has been played or cancelled.",
     toBookings: false,
   },
 } satisfies Record<
