@@ -38,18 +38,19 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 
 ## Club integration
 
-| Decision                                                                                      | Status   | Why, briefly                                                  |
-| --------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------- |
-| One `ClubAdapter` interface; business outcomes are results, club failures are typed errors    | Proposed | Callers must handle every outcome; failures flow to one place |
-| A timeout while booking is `UnknownOutcome`, never shown as booked or failed until checked    | Proposed | No idempotency keys at either club                            |
-| Riverside open times computed in a pure function (hours, schedule, lengths, 15-minute starts) | Decided  | Riverside has no availability endpoint                        |
-| Riverside activity → sport from a small code map; unknown codes skipped                       | Proposed | Activities have no sport field; label parsing is fragile      |
-| Riverside members synced right before each match, no cron                                     | Decided  | No member search; the app is online only a few days           |
-| Call clubs in parallel with a ~3 s deadline; skip and label a failing club                    | Decided  | One vendor's bad day doesn't block the other                  |
-| Zod checks only the fields we use; unknown values count as "taken"                            | Decided  | Tolerant reader; safe-side defaults                           |
-| Circuit breaker state stored in Postgres                                                      | Decided  | Serverless instances share no memory                          |
-| Booking is a saga: hold → club → confirm, with an undo per step                               | Decided  | The club can refuse after we hold                             |
-| Test booking + double-booking + cancel at each club as Dana Whitfield                         | Proposed | Riverside's "court taken" response is undocumented            |
+| Decision                                                                                                                                | Status            | Why, briefly                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------- |
+| One `ClubAdapter` interface; business outcomes are results, club failures are typed errors                                              | Proposed          | Callers must handle every outcome; failures flow to one place                                     |
+| A timeout while booking is `UnknownOutcome`, never shown as booked or failed until checked                                              | Proposed          | No idempotency keys at either club                                                                |
+| Riverside open times computed in a pure function (hours, schedule, lengths, 15-minute starts)                                           | Decided           | Riverside has no availability endpoint                                                            |
+| Riverside activity → sport from a small code map; unknown codes skipped                                                                 | Proposed          | Activities have no sport field; label parsing is fragile                                          |
+| Riverside members synced right before each match, no cron                                                                               | Decided           | No member search; the app is online only a few days                                               |
+| Call clubs in parallel with a ~3 s deadline; skip and label a failing club                                                              | Decided           | One vendor's bad day doesn't block the other                                                      |
+| Zod checks only the fields we use; unknown values count as "taken"                                                                      | Decided           | Tolerant reader; safe-side defaults                                                               |
+| Circuit breaker state stored in Postgres                                                                                                | Decided           | Serverless instances share no memory                                                              |
+| Booking is a saga: hold → club → confirm, with an undo per step                                                                         | Decided           | The club can refuse after we hold                                                                 |
+| Test booking + double-booking + cancel at each club as Dana Whitfield                                                                   | Done (2026-12-15) | Northside refuses a double booking (`409`); **Riverside accepts double and overlapping bookings** |
+| Riverside: re-read the schedule before booking, and again after; if an earlier `reservationId` overlaps ours, cancel ours and fall back | Proposed          | Riverside never refuses a conflict, so we must detect it ourselves                                |
 
 ## Database
 

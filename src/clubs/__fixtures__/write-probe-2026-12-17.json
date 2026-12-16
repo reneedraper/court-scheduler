@@ -1,0 +1,658 @@
+[
+  {
+    "club": "n",
+    "label": "availability",
+    "method": "GET",
+    "path": "/availability?date=2026-12-17&typeId=tennis",
+    "status": 200,
+    "response": {
+      "date": "2026-12-17",
+      "typeId": "tennis",
+      "slots": [
+        {
+          "courtId": "A-T1",
+          "start": "2026-12-17T15:00:00Z",
+          "end": "2026-12-17T16:00:00Z"
+        },
+        {
+          "courtId": "A-T1",
+          "start": "2026-12-17T16:00:00Z",
+          "end": "2026-12-17T17:00:00Z"
+        },
+        {
+          "courtId": "A-T1",
+          "start": "2026-12-17T17:00:00Z",
+          "end": "2026-12-17T18:00:00Z"
+        },
+        {
+          "courtId": "A-T1",
+          "start": "2026-12-17T18:00:00Z",
+          "end": "2026-12-17T19:00:00Z"
+        },
+        {
+          "courtId": "A-T1",
+          "start": "2026-12-17T19:00:00Z",
+          "end": "2026-12-17T20:00:00Z"
+        },
+        {
+          "courtId": "A-T1",
+          "start": "2026-12-17T20:00:00Z",
+          "end": "2026-12-17T21:00:00Z"
+        },
+        {
+          "courtId": "A-T1",
+          "start": "2026-12-17T22:00:00Z",
+          "end": "2026-12-17T23:00:00Z"
+        },
+        {
+          "courtId": "A-T1",
+          "start": "2026-12-17T23:00:00Z",
+          "end": "2026-12-18T00:00:00Z"
+        },
+        {
+          "courtId": "A-T1",
+          "start": "2026-12-18T00:00:00Z",
+          "end": "2026-12-18T01:00:00Z"
+        },
+        {
+          "courtId": "A-T1",
+          "start": "2026-12-18T01:00:00Z",
+          "end": "2026-12-18T02:00:00Z"
+        },
+        {
+          "courtId": "A-T1",
+          "start": "2026-12-18T02:00:00Z",
+          "end": "2026-12-18T03:00:00Z"
+        },
+        {
+          "courtId": "A-T1",
+          "start": "2026-12-18T03:00:00Z",
+          "end": "2026-12-18T04:00:00Z"
+        },
+        {
+          "courtId": "A-T2",
+          "start": "2026-12-17T16:00:00Z",
+          "end": "2026-12-17T17:00:00Z"
+        },
+        {
+          "courtId": "A-T2",
+          "start": "2026-12-17T18:00:00Z",
+          "end": "2026-12-17T19:00:00Z"
+        },
+        {
+          "courtId": "A-T2",
+          "start": "2026-12-17T19:00:00Z",
+          "end": "2026-12-17T20:00:00Z"
+        },
+        {
+          "courtId": "A-T2",
+          "start": "2026-12-17T20:00:00Z",
+          "end": "2026-12-17T21:00:00Z"
+        },
+        {
+          "courtId": "A-T2",
+          "start": "2026-12-17T23:00:00Z",
+          "end": "2026-12-18T00:00:00Z"
+        },
+        {
+          "courtId": "A-T2",
+          "start": "2026-12-18T00:00:00Z",
+          "end": "2026-12-18T01:00:00Z"
+        },
+        {
+          "courtId": "A-T2",
+          "start": "2026-12-18T01:00:00Z",
+          "end": "2026-12-18T02:00:00Z"
+        },
+        {
+          "courtId": "A-T2",
+          "start": "2026-12-18T02:00:00Z",
+          "end": "2026-12-18T03:00:00Z"
+        },
+        {
+          "courtId": "A-T2",
+          "start": "2026-12-18T03:00:00Z",
+          "end": "2026-12-18T04:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "club": "n",
+    "label": "book",
+    "method": "POST",
+    "path": "/bookings",
+    "body": {
+      "courtId": "A-T1",
+      "typeId": "tennis",
+      "start": "2026-12-17T15:00:00Z",
+      "memberId": "mb_7d1w5k"
+    },
+    "status": 201,
+    "response": {
+      "id": "bk_302a07a8a8f8",
+      "courtId": "A-T1",
+      "typeId": "tennis",
+      "start": "2026-12-17T15:00:00Z",
+      "end": "2026-12-17T16:00:00Z",
+      "memberId": "mb_7d1w5k",
+      "memberName": "Dana Whitfield",
+      "status": "confirmed"
+    }
+  },
+  {
+    "club": "n",
+    "label": "book same slot again",
+    "method": "POST",
+    "path": "/bookings",
+    "body": {
+      "courtId": "A-T1",
+      "typeId": "tennis",
+      "start": "2026-12-17T15:00:00Z",
+      "memberId": "mb_7d1w5k"
+    },
+    "status": 409,
+    "response": {
+      "error": {
+        "code": "slot_unavailable",
+        "message": "that court is already booked at that time"
+      }
+    }
+  },
+  {
+    "club": "n",
+    "label": "book off-grid start",
+    "method": "POST",
+    "path": "/bookings",
+    "body": {
+      "courtId": "A-T1",
+      "typeId": "tennis",
+      "start": "2026-12-17T15:30:00Z",
+      "memberId": "mb_7d1w5k"
+    },
+    "status": 400,
+    "response": {
+      "error": {
+        "code": "invalid_slot_start",
+        "message": "start must match a slot returned by GET /availability"
+      }
+    }
+  },
+  {
+    "club": "n",
+    "label": "list our bookings",
+    "method": "GET",
+    "path": "/bookings?date=2026-12-17",
+    "status": 200,
+    "response": {
+      "bookings": [
+        {
+          "id": "bk_302a07a8a8f8",
+          "courtId": "A-T1",
+          "typeId": "tennis",
+          "start": "2026-12-17T15:00:00Z",
+          "end": "2026-12-17T16:00:00Z",
+          "memberId": "mb_7d1w5k",
+          "memberName": "Dana Whitfield",
+          "status": "confirmed"
+        }
+      ]
+    }
+  },
+  {
+    "club": "n",
+    "label": "get booking",
+    "method": "GET",
+    "path": "/bookings/bk_302a07a8a8f8",
+    "status": 200,
+    "response": {
+      "id": "bk_302a07a8a8f8",
+      "courtId": "A-T1",
+      "typeId": "tennis",
+      "start": "2026-12-17T15:00:00Z",
+      "end": "2026-12-17T16:00:00Z",
+      "memberId": "mb_7d1w5k",
+      "memberName": "Dana Whitfield",
+      "status": "confirmed"
+    }
+  },
+  {
+    "club": "r",
+    "label": "book",
+    "method": "POST",
+    "path": "/v1/reservations",
+    "body": {
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:00:00-07:00",
+      "length": 60,
+      "memberNumber": 20002
+    },
+    "status": 201,
+    "response": {
+      "reservationId": 102940,
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:00:00-07:00",
+      "length": 60,
+      "status": "booked",
+      "memberNumber": 20002
+    }
+  },
+  {
+    "club": "r",
+    "label": "book same slot again",
+    "method": "POST",
+    "path": "/v1/reservations",
+    "body": {
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:00:00-07:00",
+      "length": 60,
+      "memberNumber": 20002
+    },
+    "status": 201,
+    "response": {
+      "reservationId": 102941,
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:00:00-07:00",
+      "length": 60,
+      "status": "booked",
+      "memberNumber": 20002
+    }
+  },
+  {
+    "club": "r",
+    "label": "book overlapping 07:30",
+    "method": "POST",
+    "path": "/v1/reservations",
+    "body": {
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:30:00-07:00",
+      "length": 60,
+      "memberNumber": 20002
+    },
+    "status": 201,
+    "response": {
+      "reservationId": 102942,
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:30:00-07:00",
+      "length": 60,
+      "status": "booked",
+      "memberNumber": 20002
+    }
+  },
+  {
+    "club": "r",
+    "label": "book before opening 06:00",
+    "method": "POST",
+    "path": "/v1/reservations",
+    "body": {
+      "courtNumber": 2,
+      "activity": "TN",
+      "start": "2026-12-17T06:00:00-07:00",
+      "length": 60,
+      "memberNumber": 20002
+    },
+    "status": 400,
+    "response": {
+      "status": "error",
+      "reason": "outside_hours",
+      "detail": "reservation must fit inside opening hours"
+    }
+  },
+  {
+    "club": "r",
+    "label": "book off 15-min grid 07:05",
+    "method": "POST",
+    "path": "/v1/reservations",
+    "body": {
+      "courtNumber": 3,
+      "activity": "TN",
+      "start": "2026-12-17T07:05:00-07:00",
+      "length": 60,
+      "memberNumber": 20002
+    },
+    "status": 400,
+    "response": {
+      "status": "error",
+      "reason": "invalid_start",
+      "detail": "start must fall on a 15 minute boundary"
+    }
+  },
+  {
+    "club": "r",
+    "label": "book wrong length 45 for TN",
+    "method": "POST",
+    "path": "/v1/reservations",
+    "body": {
+      "courtNumber": 3,
+      "activity": "TN",
+      "start": "2026-12-17T07:00:00-07:00",
+      "length": 45,
+      "memberNumber": 20002
+    },
+    "status": 422,
+    "response": {
+      "status": "error",
+      "reason": "length_mismatch",
+      "detail": "TN reservations are 60 minutes"
+    }
+  },
+  {
+    "club": "r",
+    "label": "schedule after booking",
+    "method": "GET",
+    "path": "/v1/schedule?date=2026-12-17",
+    "status": 200,
+    "response": {
+      "date": "2026-12-17",
+      "reservations": [
+        {
+          "reservationId": 102941,
+          "courtNumber": 1,
+          "activity": "TN",
+          "start": "2026-12-17T07:00:00-07:00",
+          "length": 60,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102940,
+          "courtNumber": 1,
+          "activity": "TN",
+          "start": "2026-12-17T07:00:00-07:00",
+          "length": 60,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102942,
+          "courtNumber": 1,
+          "activity": "TN",
+          "start": "2026-12-17T07:30:00-07:00",
+          "length": 60,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102918,
+          "courtNumber": 1,
+          "activity": "TN",
+          "start": "2026-12-17T08:30:00-07:00",
+          "length": 60,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102919,
+          "courtNumber": 1,
+          "activity": "PB90",
+          "start": "2026-12-17T11:30:00-07:00",
+          "length": 90,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102920,
+          "courtNumber": 1,
+          "activity": "TN",
+          "start": "2026-12-17T14:45:00-07:00",
+          "length": 60,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102921,
+          "courtNumber": 1,
+          "activity": "PB",
+          "start": "2026-12-17T18:00:00-07:00",
+          "length": 45,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102922,
+          "courtNumber": 1,
+          "activity": "PB",
+          "start": "2026-12-17T19:15:00-07:00",
+          "length": 45,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102923,
+          "courtNumber": 1,
+          "activity": "PB",
+          "start": "2026-12-17T20:45:00-07:00",
+          "length": 45,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102924,
+          "courtNumber": 2,
+          "activity": "PB",
+          "start": "2026-12-17T09:15:00-07:00",
+          "length": 45,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102925,
+          "courtNumber": 2,
+          "activity": "PB",
+          "start": "2026-12-17T10:45:00-07:00",
+          "length": 45,
+          "status": "cancelled"
+        },
+        {
+          "reservationId": 102926,
+          "courtNumber": 2,
+          "activity": "TN",
+          "start": "2026-12-17T12:45:00-07:00",
+          "length": 60,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102927,
+          "courtNumber": 2,
+          "activity": "PB",
+          "start": "2026-12-17T14:00:00-07:00",
+          "length": 45,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102928,
+          "courtNumber": 2,
+          "activity": "PB",
+          "start": "2026-12-17T15:45:00-07:00",
+          "length": 45,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102929,
+          "courtNumber": 2,
+          "activity": "PB",
+          "start": "2026-12-17T17:30:00-07:00",
+          "length": 45,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102930,
+          "courtNumber": 2,
+          "activity": "TN",
+          "start": "2026-12-17T19:00:00-07:00",
+          "length": 60,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102931,
+          "courtNumber": 2,
+          "activity": "TN",
+          "start": "2026-12-17T20:45:00-07:00",
+          "length": 60,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102932,
+          "courtNumber": 3,
+          "activity": "TN",
+          "start": "2026-12-17T07:15:00-07:00",
+          "length": 60,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102933,
+          "courtNumber": 3,
+          "activity": "PB",
+          "start": "2026-12-17T08:15:00-07:00",
+          "length": 45,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102934,
+          "courtNumber": 3,
+          "activity": "PB",
+          "start": "2026-12-17T09:00:00-07:00",
+          "length": 45,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102935,
+          "courtNumber": 3,
+          "activity": "PB",
+          "start": "2026-12-17T12:00:00-07:00",
+          "length": 45,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102936,
+          "courtNumber": 3,
+          "activity": "PB",
+          "start": "2026-12-17T12:45:00-07:00",
+          "length": 45,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102937,
+          "courtNumber": 3,
+          "activity": "TN",
+          "start": "2026-12-17T17:45:00-07:00",
+          "length": 60,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102938,
+          "courtNumber": 3,
+          "activity": "TN",
+          "start": "2026-12-17T19:30:00-07:00",
+          "length": 60,
+          "status": "booked"
+        },
+        {
+          "reservationId": 102939,
+          "courtNumber": 3,
+          "activity": "PB",
+          "start": "2026-12-17T20:45:00-07:00",
+          "length": 45,
+          "status": "booked"
+        }
+      ]
+    }
+  },
+  {
+    "club": "n",
+    "label": "cancel",
+    "method": "DELETE",
+    "path": "/bookings/bk_302a07a8a8f8",
+    "status": 204,
+    "response": null
+  },
+  {
+    "club": "n",
+    "label": "cancel again",
+    "method": "DELETE",
+    "path": "/bookings/bk_302a07a8a8f8",
+    "status": 204,
+    "response": null
+  },
+  {
+    "club": "r",
+    "label": "cancel",
+    "method": "POST",
+    "path": "/v1/reservations/102940/cancel",
+    "status": 200,
+    "response": {
+      "reservationId": 102940,
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:00:00-07:00",
+      "length": 60,
+      "status": "cancelled",
+      "memberNumber": 20002
+    }
+  },
+  {
+    "club": "r",
+    "label": "cancel again",
+    "method": "POST",
+    "path": "/v1/reservations/102940/cancel",
+    "status": 200,
+    "response": {
+      "reservationId": 102940,
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:00:00-07:00",
+      "length": 60,
+      "status": "cancelled",
+      "memberNumber": 20002
+    }
+  },
+  {
+    "club": "r",
+    "label": "cancel",
+    "method": "POST",
+    "path": "/v1/reservations/102941/cancel",
+    "status": 200,
+    "response": {
+      "reservationId": 102941,
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:00:00-07:00",
+      "length": 60,
+      "status": "cancelled",
+      "memberNumber": 20002
+    }
+  },
+  {
+    "club": "r",
+    "label": "cancel",
+    "method": "POST",
+    "path": "/v1/reservations/102942/cancel",
+    "status": 200,
+    "response": {
+      "reservationId": 102942,
+      "courtNumber": 1,
+      "activity": "TN",
+      "start": "2026-12-17T07:30:00-07:00",
+      "length": 60,
+      "status": "cancelled",
+      "memberNumber": 20002
+    }
+  },
+  {
+    "club": "n",
+    "label": "list after cancel",
+    "method": "GET",
+    "path": "/bookings?date=2026-12-17",
+    "status": 200,
+    "response": {
+      "bookings": [
+        {
+          "id": "bk_302a07a8a8f8",
+          "courtId": "A-T1",
+          "typeId": "tennis",
+          "start": "2026-12-17T15:00:00Z",
+          "end": "2026-12-17T16:00:00Z",
+          "memberId": "mb_7d1w5k",
+          "memberName": "Dana Whitfield",
+          "status": "cancelled"
+        }
+      ]
+    }
+  }
+]
