@@ -13,6 +13,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { authSessions, authUsers } from "./auth-schema";
+
 // Every table enables row-level security with no policies. The app connects
 // as the postgres role, which bypasses RLS, so this only shuts Supabase's
 // public Data API (anon and authenticated roles) out of our tables.
@@ -78,10 +80,43 @@ export const people = pgTable(
     /** Verified with a one-time code. Family members can share one. */
     phoneE164: text("phone_e164").notNull(),
     birthDate: date(),
+    /**
+     * The Supabase Auth user (one per phone number) this person signs in
+     * with. Several people can share one when they share a phone, e.g.
+     * Dana and Eli Whitfield. Null until they first verify a code.
+     */
+    authUserId: uuid().references(() => authUsers.id, {
+      onDelete: "set null",
+    }),
     createdAt,
     updatedAt,
   },
-  (t) => [index().on(t.phoneE164)],
+  (t) => [index().on(t.phoneE164), index().on(t.authUserId)],
+).enableRLS();
+
+/**
+ * Which person each signed-in device is acting as. A sign-in account is a
+ * phone, and a phone can belong to several people, so the person is chosen
+ * per session (by the name typed at sign-in). Storing it on the shared
+ * account would let Dana signing in on her laptop turn Eli's open session
+ * on his phone into hers.
+ *
+ * Always read and write this through src/features/identity/session-person.ts,
+ * which also checks the person belongs to the session's account.
+ */
+export const sessionPeople = pgTable(
+  "session_people",
+  {
+    sessionId: uuid()
+      .primaryKey()
+      .references(() => authSessions.id, { onDelete: "cascade" }),
+    personId: uuid()
+      .notNull()
+      .references(() => people.id, { onDelete: "cascade" }),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [index().on(t.personId)],
 ).enableRLS();
 
 /**
