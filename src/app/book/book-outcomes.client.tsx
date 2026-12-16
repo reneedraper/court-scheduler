@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { CourtPanel, ScreenTitle } from "@/components/ui/app-shell";
+import { CourtPanel } from "@/components/ui/app-shell";
 import { Banner } from "@/components/ui/banner";
 import { BookingCard } from "@/components/ui/booking-card";
 import { Button } from "@/components/ui/button.client";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { ResultTitle } from "@/components/ui/result-title.client";
 import { RallyLoader } from "@/components/ui/rally-loader";
 import type { Sport } from "@/components/ui/sport";
 import { TimeSlotPicker } from "@/components/ui/time-slot-picker.client";
@@ -26,9 +27,9 @@ export function BookedScreen({
   const { booking } = state;
   return (
     <>
-      <ScreenTitle>
+      <ResultTitle>
         Game on<span className="text-ball">.</span>
-      </ScreenTitle>
+      </ResultTitle>
       <div className="md:max-w-xl">
         <BookingCard
           clubName={booking.clubName}
@@ -80,7 +81,7 @@ export function ConfirmingScreen({
 
   return (
     <>
-      <h1 className="sr-only">Confirming your booking</h1>
+      <ResultTitle className="sr-only">Confirming your booking</ResultTitle>
       <CourtPanel>
         <div className="py-10">
           <RallyLoader
@@ -114,7 +115,7 @@ export function PendingScreen({
 } & TimesLink) {
   return (
     <>
-      <ScreenTitle>Still confirming</ScreenTitle>
+      <ResultTitle>Still confirming</ResultTitle>
       <Banner tone="info" title={`${state.clubName} hasn’t answered yet`}>
         It may already be yours. The court stays held for you until the club
         answers, and booking this time again just checks again: it never books
@@ -161,10 +162,10 @@ export function NotBookedScreen({
 
   return (
     <>
-      <ScreenTitle>
+      <ResultTitle>
         {sport === "pickleball" ? "Pickles" : "Out"}
         <span className="text-ball">!</span>
-      </ScreenTitle>
+      </ResultTitle>
       <Banner tone="out" title={state.title}>
         {state.message}
       </Banner>

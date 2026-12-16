@@ -7,6 +7,7 @@ import { CourtPanel, ScreenTitle } from "@/components/ui/app-shell";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button.client";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { ResultTitle } from "@/components/ui/result-title.client";
 import { RallyLoader } from "@/components/ui/rally-loader";
 import { PhoneField } from "@/components/ui/phone-field.client";
 import { TextField } from "@/components/ui/text-field.client";
@@ -90,7 +91,7 @@ export function BookForm({
   if (state.step === "unavailable") {
     return (
       <>
-        <ScreenTitle>Not booked</ScreenTitle>
+        <ResultTitle>Not booked</ResultTitle>
         {summaryLine}
         <Banner tone="out" title="That time can’t be booked now">
           It may have started already. Pick another time.

@@ -67,10 +67,9 @@ export function CourtPanel({
   );
 }
 
+export const screenTitleStyles =
+  "font-display text-4xl leading-none font-black text-balance uppercase md:text-5xl";
+
 export function ScreenTitle({ children }: { children: ReactNode }) {
-  return (
-    <h1 className="font-display text-4xl leading-none font-black text-balance uppercase md:text-5xl">
-      {children}
-    </h1>
-  );
+  return <h1 className={screenTitleStyles}>{children}</h1>;
 }
