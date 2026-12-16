@@ -12,7 +12,7 @@ export default function TakenMockup() {
   return (
     <AppShell>
       <ScreenTitle>
-        Out<span className="text-ball">!</span>
+        Pickles<span className="text-ball">!</span>
       </ScreenTitle>
       <Banner tone="out" title="Someone beat you to it">
         9:00–10:30 AM on Wednesday just got booked at both clubs. Nothing was
