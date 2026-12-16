@@ -21,6 +21,8 @@ type CodeStepProps = {
 /**
  * The "enter the code" step shared by sign-in and booking. Goes inside the
  * caller's <form>, next to the hidden inputs that carry the earlier step.
+ * The form sets the width (max-w-md, like the details step), so the
+ * banner, the code and the buttons all line up.
  * Its buttons submit `intent`: "verify", "change" or "resend".
  */
 export function CodeStep({
@@ -46,7 +48,7 @@ export function CodeStep({
           . Only this browser sees it.
         </Banner>
       ) : null}
-      <CourtPanel className="md:max-w-md">
+      <CourtPanel>
         <CodeField
           // The step's only input: the button that moved us here is gone.
           autoFocus

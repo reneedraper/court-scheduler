@@ -124,7 +124,10 @@ export function BookForm({
       <>
         <ScreenTitle>Confirm your booking</ScreenTitle>
         {summaryLine}
-        <form action={formAction} className="flex flex-col gap-4 md:gap-6">
+        <form
+          action={formAction}
+          className="flex w-full max-w-md flex-col gap-4 md:gap-6"
+        >
           {slotInputs}
           {state.error ? <Banner tone="out" title={state.error} /> : null}
           <CourtPanel>
@@ -169,7 +172,10 @@ export function BookForm({
       <>
         <ScreenTitle>Check your texts</ScreenTitle>
         {summaryLine}
-        <form action={formAction} className="flex flex-col gap-4 md:gap-6">
+        <form
+          action={formAction}
+          className="flex w-full max-w-md flex-col gap-4 md:gap-6"
+        >
           {slotInputs}
           <input
             type="hidden"

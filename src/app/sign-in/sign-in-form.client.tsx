@@ -24,7 +24,7 @@ export function SignInForm({ returnTo }: { returnTo?: string } = {}) {
 
   if (state.step === "details") {
     return (
-      <form action={formAction} className="flex flex-col gap-6">
+      <form action={formAction} className="flex w-full max-w-md flex-col gap-6">
         {returnTo ? (
           <input type="hidden" name="returnTo" value={returnTo} />
         ) : null}
@@ -72,7 +72,7 @@ export function SignInForm({ returnTo }: { returnTo?: string } = {}) {
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={formAction} className="flex w-full max-w-md flex-col gap-6">
       {returnTo ? (
         <input type="hidden" name="returnTo" value={returnTo} />
       ) : null}

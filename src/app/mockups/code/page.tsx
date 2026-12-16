@@ -10,36 +10,39 @@ export default function CodeMockup() {
   return (
     <AppShell>
       <ScreenTitle>Check your texts</ScreenTitle>
-      <p className="text-pretty">
-        We sent a 6-digit code to the number ending in{" "}
-        <span className="font-semibold tabular-nums">0142</span>.
-      </p>
-      <CourtPanel className="md:max-w-md">
-        <CodeField description="It expires in 10 minutes." />
-      </CourtPanel>
-      <Link
-        href="/mockups/confirming"
-        className={buttonStyles({
-          size: "lg",
-          fullWidth: true,
-          className: "md:w-auto md:self-end",
-        })}
-      >
-        Verify and book
-      </Link>
-      <div className="flex justify-between gap-4 md:justify-start">
+      {/* The same column as the details form, so everything lines up. */}
+      <div className="flex w-full max-w-md flex-col gap-4 md:gap-6">
+        <p className="text-pretty">
+          We sent a 6-digit code to the number ending in{" "}
+          <span className="font-semibold tabular-nums">0142</span>.
+        </p>
+        <CourtPanel>
+          <CodeField description="It expires in 5 minutes." />
+        </CourtPanel>
         <Link
-          href="/mockups/book"
-          className={buttonStyles({ variant: "ghost" })}
+          href="/mockups/confirming"
+          className={buttonStyles({
+            size: "lg",
+            fullWidth: true,
+            className: "md:w-auto md:self-end",
+          })}
         >
-          Change number
+          Verify and book
         </Link>
-        <Link
-          href="/mockups/code"
-          className={buttonStyles({ variant: "ghost" })}
-        >
-          Send a new code
-        </Link>
+        <div className="flex justify-between gap-4 md:justify-start">
+          <Link
+            href="/mockups/book"
+            className={buttonStyles({ variant: "ghost" })}
+          >
+            Change number
+          </Link>
+          <Link
+            href="/mockups/code"
+            className={buttonStyles({ variant: "ghost" })}
+          >
+            Send a new code
+          </Link>
+        </div>
       </div>
       <MockupNav />
     </AppShell>
