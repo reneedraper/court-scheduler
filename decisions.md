@@ -25,19 +25,22 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 
 ## Architecture
 
-| Decision                                                                                                                | Status  | Why, briefly                                                                                   |
-| ----------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
-| Next.js on Vercel, functions pinned to `iad1`                                                                           | Decided | Next to the database. Changed from `sfo1`: the Supabase project already existed in `us-east-1` |
-| Supabase Postgres, dedicated project in `us-east-1`                                                                     | Decided | Range-exclusion constraints; already paid for                                                  |
-| Drizzle with `postgres` v3.4 on the transaction pooler (`prepare: false`, tiny pool)                                    | Decided | Booking logic stays readable TypeScript; v4 is too new to trust with Drizzle                   |
-| Never hold a DB transaction open across a club API call                                                                 | Decided | A slow club would tie up pooled connections                                                    |
-| Only transaction-level advisory locks                                                                                   | Decided | Session locks don't survive the transaction pooler                                             |
-| Supabase Auth phone sign-in; codes go through our sender (dev panel, or Twilio when keys are set)                       | Decided | Security-sensitive code stays out of our hands                                                 |
-| Hybrid code layout: `src/clubs/` per club, `src/features/` per feature                                                  | Decided | Booking story in one place; club #3 is one new folder                                          |
-| Lint guards: import boundaries, `server-only`, `process.env` only in `env.ts`                                           | Decided | Catch layering mistakes at build time                                                          |
-| `temporal-polyfill` for dates                                                                                           | Decided | Types keep UTC and club-local time apart                                                       |
-| `clubs` table with app-encrypted API keys (AES-256-GCM)                                                                 | Decided | A leaked database alone reveals no keys; adding a club needs no redeploy                       |
-| Security headers on every page: `frame-ancestors 'none'`, `nosniff`, strict referrer, no `X-Powered-By`; full CSP later | Decided | Stops clickjacking a booking; a full CSP needs the real pages                                  |
+| Decision                                                                                                                                   | Status  | Why, briefly                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------- |
+| Next.js on Vercel, functions pinned to `iad1`                                                                                              | Decided | Next to the database. Changed from `sfo1`: the Supabase project already existed in `us-east-1` |
+| Supabase Postgres, dedicated project in `us-east-1`                                                                                        | Decided | Range-exclusion constraints; already paid for                                                  |
+| Drizzle with `postgres` v3.4 on the transaction pooler (`prepare: false`, tiny pool)                                                       | Decided | Booking logic stays readable TypeScript; v4 is too new to trust with Drizzle                   |
+| Never hold a DB transaction open across a club API call                                                                                    | Decided | A slow club would tie up pooled connections                                                    |
+| Only transaction-level advisory locks                                                                                                      | Decided | Session locks don't survive the transaction pooler                                             |
+| Supabase Auth phone sign-in; codes go through our sender (dev panel, or Twilio when keys are set)                                          | Decided | Security-sensitive code stays out of our hands                                                 |
+| Hybrid code layout: `src/clubs/` per club, `src/features/` per feature                                                                     | Decided | Booking story in one place; club #3 is one new folder                                          |
+| Lint guards: import boundaries, `server-only`, `process.env` only in `env.ts`                                                              | Decided | Catch layering mistakes at build time                                                          |
+| `temporal-polyfill` for dates                                                                                                              | Decided | Types keep UTC and club-local time apart                                                       |
+| `clubs` table with app-encrypted API keys (AES-256-GCM)                                                                                    | Decided | A leaked database alone reveals no keys; adding a club needs no redeploy                       |
+| Encrypted keys bind the club id (AES-GCM associated data), stored as `v1.iv.tag.ciphertext`; key in `CLUB_KEY_ENCRYPTION_KEY`              | Decided | A key copied onto another club's row won't decrypt; the version prefix allows rotation         |
+| A club whose key won't decrypt is logged and skipped; the rest still load                                                                  | Decided | One broken row must not take every club down                                                   |
+| `npm run club:upsert` adds or updates a club; `--target local\|remote` required; API key read from the environment, never the command line | Decided | No accidental hosted writes; keys stay out of shell history                                    |
+| Security headers on every page: `frame-ancestors 'none'`, `nosniff`, strict referrer, no `X-Powered-By`; full CSP later                    | Decided | Stops clickjacking a booking; a full CSP needs the real pages                                  |
 
 ## Club integration
 

@@ -13,6 +13,7 @@
     "db:generate": "drizzle-kit generate",
     "db:new-sql": "drizzle-kit generate --custom --name",
     "fake-clubs": "node fake-clubs/main.ts",
+    "club:upsert": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/club-upsert.mts",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
