@@ -22,6 +22,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 Load the `writing-tests` skill before writing or changing any test: unit, adapter, database or Playwright. Follow its naming, assertion, edge-case and Playwright guidance.
 
+### Commit each chunk of work
+
+Commit as you go: when a chunk of work is done (one feature, fix or change that makes sense on its own), commit it before starting the next. Keep each chunk's changes together in one commit, and don't mix unrelated chunks into the same commit or let finished work pile up uncommitted.
+
 ### Before every commit
 
 Run these and fix every failure before committing:
