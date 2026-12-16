@@ -15,6 +15,13 @@
       "when": 1797386224853,
       "tag": "20261216015704_booking_exclusion_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797390311969,
+      "tag": "20261216030511_revoke_rls_auto_enable_execute",
+      "breakpoints": true
     }
   ]
 }

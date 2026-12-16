@@ -24,18 +24,19 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 
 ## Architecture
 
-| Decision                                                                                          | Status  | Why, briefly                                                                                   |
-| ------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
-| Next.js on Vercel, functions pinned to `iad1`                                                     | Decided | Next to the database. Changed from `sfo1`: the Supabase project already existed in `us-east-1` |
-| Supabase Postgres, dedicated project in `us-east-1`                                               | Decided | Range-exclusion constraints; already paid for                                                  |
-| Drizzle with `postgres` v3.4 on the transaction pooler (`prepare: false`, tiny pool)              | Decided | Booking logic stays readable TypeScript; v4 is too new to trust with Drizzle                   |
-| Never hold a DB transaction open across a club API call                                           | Decided | A slow club would tie up pooled connections                                                    |
-| Only transaction-level advisory locks                                                             | Decided | Session locks don't survive the transaction pooler                                             |
-| Supabase Auth phone sign-in; codes go through our sender (dev panel, or Twilio when keys are set) | Decided | Security-sensitive code stays out of our hands                                                 |
-| Hybrid code layout: `src/clubs/` per club, `src/features/` per feature                            | Decided | Booking story in one place; club #3 is one new folder                                          |
-| Lint guards: import boundaries, `server-only`, `process.env` only in `env.ts`                     | Decided | Catch layering mistakes at build time                                                          |
-| `temporal-polyfill` for dates                                                                     | Decided | Types keep UTC and club-local time apart                                                       |
-| `clubs` table with app-encrypted API keys (AES-256-GCM)                                           | Decided | A leaked database alone reveals no keys; adding a club needs no redeploy                       |
+| Decision                                                                                                                | Status  | Why, briefly                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
+| Next.js on Vercel, functions pinned to `iad1`                                                                           | Decided | Next to the database. Changed from `sfo1`: the Supabase project already existed in `us-east-1` |
+| Supabase Postgres, dedicated project in `us-east-1`                                                                     | Decided | Range-exclusion constraints; already paid for                                                  |
+| Drizzle with `postgres` v3.4 on the transaction pooler (`prepare: false`, tiny pool)                                    | Decided | Booking logic stays readable TypeScript; v4 is too new to trust with Drizzle                   |
+| Never hold a DB transaction open across a club API call                                                                 | Decided | A slow club would tie up pooled connections                                                    |
+| Only transaction-level advisory locks                                                                                   | Decided | Session locks don't survive the transaction pooler                                             |
+| Supabase Auth phone sign-in; codes go through our sender (dev panel, or Twilio when keys are set)                       | Decided | Security-sensitive code stays out of our hands                                                 |
+| Hybrid code layout: `src/clubs/` per club, `src/features/` per feature                                                  | Decided | Booking story in one place; club #3 is one new folder                                          |
+| Lint guards: import boundaries, `server-only`, `process.env` only in `env.ts`                                           | Decided | Catch layering mistakes at build time                                                          |
+| `temporal-polyfill` for dates                                                                                           | Decided | Types keep UTC and club-local time apart                                                       |
+| `clubs` table with app-encrypted API keys (AES-256-GCM)                                                                 | Decided | A leaked database alone reveals no keys; adding a club needs no redeploy                       |
+| Security headers on every page: `frame-ancestors 'none'`, `nosniff`, strict referrer, no `X-Powered-By`; full CSP later | Decided | Stops clickjacking a booking; a full CSP needs the real pages                                  |
 
 ## Club integration
 
@@ -55,6 +56,7 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 | If the check after a Riverside booking fails, keep the booking                                                                                       | Decided           | The booking did succeed; a race is unlikely in that window                                        |
 | Club reads time out at 3 s, writes at 8 s                                                                                                            | Decided           | Browsing must stay fast; a booking is worth a short wait                                          |
 | Club responses never go into Next's fetch cache (`no-store`)                                                                                         | Decided           | Browse caching will be a deliberate layer, not an accident                                        |
+| Club error messages name the path only, never the query string                                                                                       | Decided           | Errors reach logs; a member search puts the phone in the query                                    |
 
 ## Database
 
@@ -67,6 +69,7 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 | "Max 3 upcoming bookings" checked in app code under a per-person lock          | Decided | Constraints can't count rows                                           |
 | RLS on every table, no policies                                                | Decided | Locks Supabase's public table API; the server bypasses RLS             |
 | Link people to Supabase Auth users                                             | Open    | One phone can belong to several people; waits on login vs booking-only |
+| Revoke EXECUTE on Supabase's `rls_auto_enable()` from anon and authenticated   | Decided | Clears the advisor warning; the event trigger still fires              |
 
 ## Tooling
 

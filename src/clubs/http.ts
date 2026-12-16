@@ -36,6 +36,9 @@ export async function clubFetch(
 ): Promise<ClubResponse> {
   const isWrite = method !== "GET";
   const failure = isWrite ? "unknown_outcome" : "unavailable";
+  // Errors end up in logs, and query strings can hold personal data (a
+  // member search by phone), so messages name the path only.
+  const request = `${method} ${path.split("?")[0]}`;
 
   let response: Response;
   try {
@@ -56,7 +59,7 @@ export async function clubFetch(
     throw new ClubError(
       config.clubId,
       failure,
-      `${method} ${path} ${timedOut ? "timed out" : "failed"}`,
+      `${request} ${timedOut ? "timed out" : "failed"}`,
       { cause },
     );
   }
@@ -68,7 +71,7 @@ export async function clubFetch(
     throw new ClubError(
       config.clubId,
       failure,
-      `${method} ${path} returned ${response.status}`,
+      `${request} returned ${response.status}`,
     );
   }
 
@@ -84,7 +87,7 @@ export async function clubFetch(
     throw new ClubError(
       config.clubId,
       "bad_response",
-      `${method} ${path} returned invalid JSON`,
+      `${request} returned invalid JSON`,
       { cause },
     );
   }
