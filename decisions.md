@@ -1,0 +1,75 @@
+# Decisions
+
+The short version. Reasons, rejected options and research live in the Notion Knowledge Base page "Court scheduler take-home: discovery & decisions so far".
+
+Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
+
+## Product
+
+| Decision                                                                                                | Status  | Why, briefly                                                         |
+| ------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
+| Anyone can book, member or not; create the member at the booked club if needed                          | Decided | Confirmed with the graders                                           |
+| Browse first: pick day and sport, see times without signing in                                          | Decided | The time list doesn't depend on who you are                          |
+| Verify the phone with a one-time code before any booking                                                | Decided | Makes the phone a strong identity signal; stops fake-number bookings |
+| Nothing is held for unverified people                                                                   | Decided | Holding for fake numbers lets anyone block every court               |
+| Never show other members' names or details                                                              | Decided | The demo's dev panel lets anyone "verify" any phone                  |
+| Merge slots only on an identical time range; different lengths are separate rows                        | Decided | The brief says so                                                    |
+| Club choice: existing member, then single-sport courts, then least wasted gap, then a stable tiebreaker | Decided | No new member records; keeps Riverside's shared courts free          |
+| No buffer between bookings                                                                              | Decided | Seen in live data                                                    |
+| Booked screen: club and court, sport, local time, member number                                         | Decided | The brief requires showing the club                                  |
+| Login flow vs booking-only                                                                              | Open    | Paused; affects sessions and the auth link                           |
+| Always say "we sent a code" and look nothing up until verified                                          | Open    | Avoids revealing who is a member                                     |
+| First screen and time list layout                                                                       | Open    | Leaning: compact grid grouped Morning / Afternoon / Evening          |
+
+## Architecture
+
+| Decision                                                                                          | Status  | Why, briefly                                                                                   |
+| ------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
+| Next.js on Vercel, functions pinned to `iad1`                                                     | Decided | Next to the database. Changed from `sfo1`: the Supabase project already existed in `us-east-1` |
+| Supabase Postgres, dedicated project in `us-east-1`                                               | Decided | Range-exclusion constraints; already paid for                                                  |
+| Drizzle with `postgres` v3.4 on the transaction pooler (`prepare: false`, tiny pool)              | Decided | Booking logic stays readable TypeScript; v4 is too new to trust with Drizzle                   |
+| Never hold a DB transaction open across a club API call                                           | Decided | A slow club would tie up pooled connections                                                    |
+| Only transaction-level advisory locks                                                             | Decided | Session locks don't survive the transaction pooler                                             |
+| Supabase Auth phone sign-in; codes go through our sender (dev panel, or Twilio when keys are set) | Decided | Security-sensitive code stays out of our hands                                                 |
+| Hybrid code layout: `src/clubs/` per club, `src/features/` per feature                            | Decided | Booking story in one place; club #3 is one new folder                                          |
+| Lint guards: import boundaries, `server-only`, `process.env` only in `env.ts`                     | Decided | Catch layering mistakes at build time                                                          |
+| `temporal-polyfill` for dates                                                                     | Decided | Types keep UTC and club-local time apart                                                       |
+| `clubs` table with app-encrypted API keys (AES-256-GCM)                                           | Decided | A leaked database alone reveals no keys; adding a club needs no redeploy                       |
+
+## Club integration
+
+| Decision                                                                                      | Status   | Why, briefly                                                  |
+| --------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------- |
+| One `ClubAdapter` interface; business outcomes are results, club failures are typed errors    | Proposed | Callers must handle every outcome; failures flow to one place |
+| A timeout while booking is `UnknownOutcome`, never shown as booked or failed until checked    | Proposed | No idempotency keys at either club                            |
+| Riverside open times computed in a pure function (hours, schedule, lengths, 15-minute starts) | Decided  | Riverside has no availability endpoint                        |
+| Riverside activity → sport from a small code map; unknown codes skipped                       | Proposed | Activities have no sport field; label parsing is fragile      |
+| Riverside members synced right before each match, no cron                                     | Decided  | No member search; the app is online only a few days           |
+| Call clubs in parallel with a ~3 s deadline; skip and label a failing club                    | Decided  | One vendor's bad day doesn't block the other                  |
+| Zod checks only the fields we use; unknown values count as "taken"                            | Decided  | Tolerant reader; safe-side defaults                           |
+| Circuit breaker state stored in Postgres                                                      | Decided  | Serverless instances share no memory                          |
+| Booking is a saga: hold → club → confirm, with an undo per step                               | Decided  | The club can refuse after we hold                             |
+| Test booking + double-booking + cancel at each club as Dana Whitfield                         | Proposed | Riverside's "court taken" response is undocumented            |
+
+## Database
+
+| Decision                                                                       | Status  | Why, briefly                                                           |
+| ------------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------- |
+| Tables: `clubs`, `people`, `club_members`, `bookings`                          | Decided | One person links each club's own member records                        |
+| Exclusion constraints: no overlapping active bookings per court, or per person | Decided | Postgres refuses double bookings however many requests race            |
+| Half-open time ranges `[start, end)`                                           | Decided | Back-to-back bookings are allowed                                      |
+| Expired holds cleared when a new hold is inserted                              | Decided | A constraint can't use "now"; no cron needed                           |
+| "Max 3 upcoming bookings" checked in app code under a per-person lock          | Decided | Constraints can't count rows                                           |
+| RLS on every table, no policies                                                | Decided | Locks Supabase's public table API; the server bypasses RLS             |
+| Link people to Supabase Auth users                                             | Open    | One phone can belong to several people; waits on login vs booking-only |
+
+## Tooling
+
+| Decision                                                                                                                            | Status  | Why, briefly                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
+| drizzle-kit generates SQL into `supabase/migrations/`; hand-written SQL for what Drizzle can't express; the Supabase CLI applies it | Decided | One migration folder, one tool applying it                           |
+| Supabase CLI as a dev dependency                                                                                                    | Decided | Same version for everyone, including CI                              |
+| Local stack on ports 553xx                                                                                                          | Decided | Another project uses the default ports                               |
+| Vercel env vars set by hand (Production and Preview)                                                                                | Decided | The marketplace integration uses its own variable names              |
+| No git hooks; agents run lint, typecheck and format checks; CI runs everything                                                      | Decided | Hooks are easy to skip anyway; CI is the backstop                    |
+| Tests: Vitest (+ fast-check, MSW), DB tests on the local stack, Playwright against fake clubs                                       | Decided | Concurrency needs a real Postgres; fake clubs make E2E deterministic |
