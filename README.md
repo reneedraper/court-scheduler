@@ -9,6 +9,13 @@ creates one).
 Live demo: <https://court-scheduler-one.vercel.app>. Why things are built
 the way they are is in [decisions.md](decisions.md).
 
+> [!WARNING]
+> The live demo shows sign-in codes on screen instead of texting them, so
+> phone verification proves nothing there. Anyone who types a person's name
+> and phone number can sign in as them, see their bookings and cancel them.
+> Bookings are real: they go to the real club APIs. Texting real codes
+> (Twilio) closes this; the demo leaves it off so anyone can try it.
+
 Built with Next.js (App Router), Supabase (Postgres and phone sign-in),
 Drizzle, React Aria Components and Tailwind, hosted on Vercel.
 
