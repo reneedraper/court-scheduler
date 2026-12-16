@@ -1,5 +1,6 @@
 import "server-only";
 
+import { io } from "next/cache";
 import { cache } from "react";
 
 import { db } from "@/db/client";
@@ -34,6 +35,9 @@ export interface ClubSummary {
  * arguments, because React.cache compares them by reference.
  */
 const loadEnabledClubs = cache(async () => {
+  // Always per request, never while the build prerenders a page: it reads
+  // the database and decrypts keys, and the build has neither (cacheComponents).
+  await io();
   const { configs, problems } = await loadClubConfigs(
     db,
     encryptionKeyFromEnv(),
