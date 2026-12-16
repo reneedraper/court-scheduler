@@ -21,7 +21,8 @@
     "db:push": "node scripts/db-push-remote.mjs",
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
-    "test:all": "vitest run",
+    "test:e2e": "playwright test",
+    "test:all": "vitest run && playwright test",
     "test:watch": "vitest --project unit"
   },
   "dependencies": {
@@ -42,6 +43,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "^4.3.5",
     "@types/node": "^24.19.5",
     "@types/react": "^19",

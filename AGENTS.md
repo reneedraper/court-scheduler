@@ -30,5 +30,5 @@ Run these and fix every failure before committing:
 2. `npm run typecheck` (`tsc --noEmit`)
 3. `npm run format:check` (Prettier). If it fails, run `npm run format` and review the changes.
 4. Run the `vercel-react-best-practices` skill on the changes and fix what it finds.
-5. `npm run test:all` (unit, adapter, fake-club and DB tests). The DB tests need the local stack (`npm run db:start`). Run it before every push too, even when the commits were checked one by one.
+5. `npm run test:all` (unit, adapter, fake-club and DB tests, then Playwright). It needs the local stack (`npm run db:start`); Playwright starts the fake clubs and `npm run dev` itself, or reuses ones already running. Run it before every push too, even when the commits were checked one by one.
 6. If the commit changes UI (React components, pages, layouts or styles), run the `web-design-guidelines` skill on those changes and fix what it finds. Skip it for commits with no UI changes.
