@@ -22,8 +22,8 @@ export default function MyBookingsMockup() {
             clubName="Riverside"
             courtName="Court 3"
             sport="tennis"
-            dateLabel="Wednesday, Dec 16"
-            timeLabel="9:00–10:30 AM MST"
+            dateLabel="Wednesday, December 16"
+            timeLabel="9:00–10:30 AM"
             memberNumber="20018"
           >
             <CancelBookingDemo summary="Riverside, Court 3, Wednesday 9:00 AM" />
@@ -34,8 +34,8 @@ export default function MyBookingsMockup() {
             clubName="Northside"
             courtName="Pickleball 2"
             sport="pickleball"
-            dateLabel="Saturday, Dec 19"
-            timeLabel="10:00–11:00 AM MST"
+            dateLabel="Saturday, December 19"
+            timeLabel="10:00–11:00 AM"
             memberNumber="mb_7d1w5k"
           >
             <p className="text-sm text-pretty text-line/80">
@@ -62,8 +62,8 @@ export default function MyBookingsMockup() {
             clubName="Northside"
             courtName="Court 1"
             sport="tennis"
-            dateLabel="Monday, Dec 14"
-            timeLabel="6:00–7:00 PM MST"
+            dateLabel="Monday, December 14"
+            timeLabel="6:00–7:00 PM"
           />
         </div>
       </details>

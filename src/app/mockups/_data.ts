@@ -142,6 +142,6 @@ export const NEAREST_TIMES: TimeSlotGroup[] = [
 
 export const CHOSEN = {
   sport: "tennis",
-  dateLabel: "Wednesday, Dec 16",
-  timeLabel: "9:00–10:30 AM MST",
+  dateLabel: "Wednesday, December 16",
+  timeLabel: "9:00–10:30 AM",
 } as const;

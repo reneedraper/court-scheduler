@@ -6,6 +6,12 @@ import { BookingCard } from "@/components/ui/booking-card";
 import { Button } from "@/components/ui/button.client";
 import { CodeField } from "@/components/ui/code-field.client";
 import { DayPicker } from "@/components/ui/day-picker.client";
+import {
+  FilterSelect,
+  LabelledFilterSelect,
+} from "@/components/ui/filter-select.client";
+import { HeaderLink } from "@/components/ui/header-link";
+import { LengthPicker } from "@/components/ui/length-picker.client";
 import { RallyLoader } from "@/components/ui/rally-loader";
 import { SportPicker } from "@/components/ui/sport-picker.client";
 import { PhoneField } from "@/components/ui/phone-field.client";
@@ -62,6 +68,14 @@ const COLORS = [
   },
 ] as const;
 
+/** The time list's time-of-day choices, with counts; 0 is booked up. */
+const TIME_OF_DAY = [
+  { id: "any", label: "Any time" },
+  { id: "morning", label: "Morning", count: 8 },
+  { id: "afternoon", label: "Afternoon", count: 12 },
+  { id: "evening", label: "Evening", count: 0 },
+];
+
 export default function DesignPage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-12 px-4 py-8">
@@ -83,6 +97,24 @@ export default function DesignPage() {
           .
         </p>
       </header>
+
+      <Section title="Header">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-court border-2 border-line/60 p-4">
+          <Wordmark />
+          <nav
+            aria-label="Header example"
+            className="flex items-center gap-x-4"
+          >
+            <HeaderLink href="/my-bookings">My bookings</HeaderLink>
+            <span className="text-sm">Pat L.</span>
+            <Button variant="ghost">Sign out</Button>
+          </nav>
+        </div>
+        <p className="text-sm text-pretty text-line/80">
+          Signed out, the name and Sign out become a Sign in link. On phones the
+          name is for screen readers only.
+        </p>
+      </Section>
 
       <Section title="Color">
         <ul role="list" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -136,6 +168,42 @@ export default function DesignPage() {
       <Section title="Pickers">
         <div className="flex flex-col gap-6">
           <SportPicker />
+          <LengthPicker lengths={[45, 90]} value={45} />
+          <LabelledFilterSelect
+            label="Time of day"
+            value="any"
+            options={TIME_OF_DAY}
+          />
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-pretty text-line/80">
+              Phones: sport, length and time of day as one row of dropdowns.
+              Dropdowns use the court radius and an arrow; choices stay round
+              pills.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <FilterSelect
+                label="Sport"
+                value="pickleball"
+                options={[
+                  { id: "tennis", label: "Tennis" },
+                  { id: "pickleball", label: "Pickleball" },
+                ]}
+              />
+              <FilterSelect
+                label="Length"
+                value="45"
+                options={[
+                  { id: "45", label: "45 min" },
+                  { id: "90", label: "90 min" },
+                ]}
+              />
+              <FilterSelect
+                label="Time of day"
+                value="any"
+                options={TIME_OF_DAY}
+              />
+            </div>
+          </div>
           <DayPicker days={DAYS} defaultValue="2026-12-17" />
           <div className="rounded-court border-2 border-line bg-court p-5">
             <TimeSlotPicker groups={TIME_GROUPS} defaultValue="0900-90" />
@@ -156,7 +224,7 @@ export default function DesignPage() {
             label="Member number (optional)"
             description="From Northside or Riverside."
           />
-          <CodeField description="It expires in 10 minutes." />
+          <CodeField description="It expires in 5 minutes." />
         </div>
       </Section>
 
@@ -165,8 +233,9 @@ export default function DesignPage() {
           <Banner tone="out" title="Someone beat you to it">
             That time just got booked. Here are the nearest open times.
           </Banner>
-          <Banner tone="info" title="Riverside isn’t responding">
-            These times are from Northside only.
+          <Banner tone="info" title="Riverside isn’t answering">
+            Its times are missing for now, so the list shows the other club
+            only.
           </Banner>
           <div className="flex flex-wrap gap-2">
             <Badge status="booked" />
@@ -196,12 +265,12 @@ export default function DesignPage() {
           clubName="Riverside"
           courtName="Court 3"
           sport="tennis"
-          dateLabel="Wednesday, Dec 16"
-          timeLabel="9:00–10:30 AM MST"
+          dateLabel="Thursday, December 17"
+          timeLabel="9:00–10:30 AM"
           memberNumber="20018"
           isNewMember
         >
-          <CancelBookingDemo summary="Riverside, Court 3, Wednesday 9:00 AM" />
+          <CancelBookingDemo summary="Riverside, Court 3, Thursday, December 17, 9:00–10:30 AM" />
         </BookingCard>
       </Section>
     </main>
