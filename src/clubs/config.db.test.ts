@@ -59,6 +59,7 @@ describe("loadClubConfigs", () => {
     expect(configs).toEqual([
       {
         id: NORTH,
+        name: `Test ${NORTH}`,
         adapter: "northside-v1",
         baseUrl: "http://127.0.0.1:4101",
         apiKey: "north-key",
@@ -66,6 +67,7 @@ describe("loadClubConfigs", () => {
       },
       {
         id: RIVER,
+        name: `Test ${RIVER}`,
         adapter: "riverside-v1",
         baseUrl: "http://127.0.0.1:4101",
         apiKey: "river-key",

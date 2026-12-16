@@ -5,9 +5,9 @@ const WIDTH = {
   /** One phone-width column, every screen size. */
   narrow: "max-w-md",
   /** A wider single column on big screens. */
-  wide: "max-w-md lg:max-w-4xl",
+  wide: "max-w-md md:max-w-4xl",
   /** Room for side-by-side panes on big screens. */
-  full: "max-w-md lg:max-w-6xl",
+  full: "max-w-md md:max-w-6xl",
 } as const;
 
 type AppShellProps = {
@@ -35,14 +35,14 @@ export function AppShell({
         Skip to content
       </a>
       <header
-        className={`mx-auto flex w-full items-center justify-between px-4 pt-4 lg:px-8 ${WIDTH[width]}`}
+        className={`mx-auto flex w-full items-center justify-between px-4 pt-4 md:px-8 ${WIDTH[width]}`}
       >
         <Wordmark />
         {headerAction}
       </header>
       <main
         id="main"
-        className={`mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-6 lg:px-8 ${WIDTH[width]}`}
+        className={`mx-auto flex w-full flex-1 flex-col gap-4 px-4 py-5 md:gap-6 md:px-8 md:py-6 ${WIDTH[width]}`}
       >
         {children}
       </main>
@@ -69,7 +69,7 @@ export function CourtPanel({
 
 export function ScreenTitle({ children }: { children: ReactNode }) {
   return (
-    <h1 className="font-display text-5xl leading-none font-black text-balance uppercase">
+    <h1 className="font-display text-4xl leading-none font-black text-balance uppercase md:text-5xl">
       {children}
     </h1>
   );

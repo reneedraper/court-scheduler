@@ -44,7 +44,7 @@ export default function Home() {
               Northside Racquet Club · Riverside Sports Center ·{" "}
               <span className="whitespace-nowrap">No relation</span>
             </p>
-            <h1 className="font-display text-6xl leading-[0.9] font-black text-balance uppercase lg:text-8xl">
+            <h1 className="font-display text-6xl leading-[0.9] font-black text-balance uppercase md:text-8xl">
               Two clubs. One court.
             </h1>
             <p className="max-w-prose text-lg text-pretty text-line/90">
@@ -53,10 +53,7 @@ export default function Home() {
               hold, or be asked anything about swallows.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/mockups/times"
-                className={buttonStyles({ size: "lg" })}
-              >
+              <Link href="/times" className={buttonStyles({ size: "lg" })}>
                 Book a court
               </Link>
               <Link

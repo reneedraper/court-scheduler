@@ -8,6 +8,8 @@ Needs Node 24 and Docker.
 npm install
 cp .env.example .env.local   # club API key; see the comments
 npm run db:start             # Supabase local stack: database and sign-in
+npm run clubs:seed-local      # point the local clubs table at the fake clubs
+npm run fake-clubs            # in its own terminal: fake Northside and Riverside
 npm run dev
 ```
 

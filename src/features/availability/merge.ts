@@ -32,7 +32,10 @@ export interface MergedSlot {
   candidates: SlotCandidate[];
 }
 
-export type PartOfDay = "morning" | "afternoon" | "evening";
+/** In the order they happen. */
+export const PARTS_OF_DAY = ["morning", "afternoon", "evening"] as const;
+
+export type PartOfDay = (typeof PARTS_OF_DAY)[number];
 
 export interface PartOfDayGroup {
   partOfDay: PartOfDay;
@@ -142,7 +145,7 @@ export function groupByPartOfDay(
   for (const slot of slots) {
     groups[partOfDay(slot.start, timeZone)].push(slot);
   }
-  return (["morning", "afternoon", "evening"] as const).map((p) => ({
+  return PARTS_OF_DAY.map((p) => ({
     partOfDay: p,
     slots: groups[p],
   }));

@@ -16,7 +16,7 @@ export default function MyBookingsMockup() {
         >
           Upcoming
         </h2>
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="grid items-start gap-4 md:grid-cols-2">
           <BookingCard
             headingLevel={3}
             clubName="Riverside"
@@ -55,7 +55,7 @@ export default function MyBookingsMockup() {
             +
           </span>
         </summary>
-        <div className="grid items-start gap-4 p-4 pt-0 lg:grid-cols-2">
+        <div className="grid items-start gap-4 p-4 pt-0 md:grid-cols-2">
           <BookingCard
             headingLevel={3}
             status="cancelled"

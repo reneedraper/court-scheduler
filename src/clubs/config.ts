@@ -30,6 +30,7 @@ export async function loadClubConfigs(
   const rows = await db
     .select({
       id: clubs.id,
+      name: clubs.name,
       adapter: clubs.adapter,
       baseUrl: clubs.baseUrl,
       apiKeyEncrypted: clubs.apiKeyEncrypted,
@@ -49,6 +50,7 @@ export async function loadClubConfigs(
     try {
       result.configs.push({
         id: row.id,
+        name: row.name,
         adapter: row.adapter,
         baseUrl: row.baseUrl,
         apiKey: decryptApiKey(row.apiKeyEncrypted, encryptionKey, row.id),

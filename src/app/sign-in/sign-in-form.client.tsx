@@ -56,7 +56,7 @@ export function SignInForm() {
           size="lg"
           fullWidth
           isPending={pending}
-          className="lg:w-auto lg:self-end"
+          className="md:w-auto md:self-end"
         >
           {pending ? "Sending…" : "Text me a code"}
         </Button>
@@ -85,7 +85,7 @@ export function SignInForm() {
           . Only this browser sees it.
         </Banner>
       ) : null}
-      <CourtPanel className="lg:max-w-md">
+      <CourtPanel className="md:max-w-md">
         <CodeField
           // The step's only input: the button that moved us here is gone.
           autoFocus
@@ -101,11 +101,11 @@ export function SignInForm() {
         size="lg"
         fullWidth
         isPending={pending}
-        className="lg:w-auto lg:self-end"
+        className="md:w-auto md:self-end"
       >
         {pending ? "Checking…" : "Sign in"}
       </Button>
-      <div className="flex justify-between gap-4 lg:justify-start">
+      <div className="flex justify-between gap-4 md:justify-start">
         <Button
           type="submit"
           name="intent"

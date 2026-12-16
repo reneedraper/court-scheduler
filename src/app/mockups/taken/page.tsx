@@ -29,7 +29,7 @@ export default function TakenMockup() {
         className={buttonStyles({
           size: "lg",
           fullWidth: true,
-          className: "lg:w-auto lg:self-end",
+          className: "md:w-auto md:self-end",
         })}
       >
         Book this time

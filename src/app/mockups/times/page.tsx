@@ -23,13 +23,13 @@ export default function TimesMockup() {
       <CourtPanel>
         <TimeSlotPicker groups={TIME_GROUPS} defaultValue="0900-90" />
       </CourtPanel>
-      <div className="sticky bottom-4 lg:flex lg:justify-end">
+      <div className="sticky bottom-4 md:flex md:justify-end">
         <Link
           href="/mockups/book"
           className={buttonStyles({
             size: "lg",
             fullWidth: true,
-            className: "lg:w-auto",
+            className: "md:w-auto",
           })}
         >
           Book 9:00 AM

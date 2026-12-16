@@ -21,12 +21,19 @@ export function encryptionKeyFromEnv(): Buffer {
   return parseEncryptionKey(value);
 }
 
+/** What the pages may show about a club: never its URL or key. */
+export interface ClubSummary {
+  id: string;
+  name: string;
+  timeZone: string;
+}
+
 /**
  * Every enabled club, loaded once per request: the time list and the
  * booking step both ask, and each load is a query plus decryption. No
  * arguments, because React.cache compares them by reference.
  */
-const loadEnabledClubAdapters = cache(async (): Promise<ClubAdapter[]> => {
+const loadEnabledClubs = cache(async () => {
   const { configs, problems } = await loadClubConfigs(
     db,
     encryptionKeyFromEnv(),
@@ -34,8 +41,20 @@ const loadEnabledClubAdapters = cache(async (): Promise<ClubAdapter[]> => {
   for (const problem of problems) {
     console.error(`Skipping club ${problem.clubId}: ${problem.message}`);
   }
-  return configs.map((config) => createClubAdapter(config, db));
+  return {
+    summaries: configs.map(({ id, name, timeZone }): ClubSummary => ({
+      id,
+      name,
+      timeZone,
+    })),
+    adapters: configs.map((config) => createClubAdapter(config, db)),
+  };
 });
+
+/** Every enabled club that loaded, sorted by id. */
+export async function loadClubSummaries(): Promise<ClubSummary[]> {
+  return (await loadEnabledClubs()).summaries;
+}
 
 /**
  * An adapter for every enabled club (or just `ids`). A club that can't be
@@ -44,7 +63,7 @@ const loadEnabledClubAdapters = cache(async (): Promise<ClubAdapter[]> => {
 export async function loadClubAdapters(
   ids?: readonly string[],
 ): Promise<ClubAdapter[]> {
-  const adapters = await loadEnabledClubAdapters();
+  const { adapters } = await loadEnabledClubs();
   return ids
     ? adapters.filter((adapter) => ids.includes(adapter.clubId))
     : adapters;

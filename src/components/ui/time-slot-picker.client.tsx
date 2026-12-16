@@ -1,11 +1,13 @@
 "use client";
 
-import { Label, Radio, RadioGroup } from "react-aria-components";
+import { Radio, RadioGroup } from "react-aria-components";
 
 export type TimeSlotOption = {
   id: string;
-  /** Club-local display: 9:00–10:00 AM */
+  /** Club-local range, for screen readers and the Book button: 9:00–10:00 AM */
   label: string;
+  /** What the pill shows: 9:00 AM */
+  startLabel: string;
   durationMinutes: number;
 };
 
@@ -17,6 +19,8 @@ export type TimeSlotGroup = {
 
 type TimeSlotPickerProps = {
   groups: TimeSlotGroup[];
+  /** Controlled: the selected slot id, or null for none. */
+  value?: string | null;
   defaultValue?: string;
   onSlotChange?: (id: string) => void;
 };
@@ -28,17 +32,20 @@ type TimeSlotPickerProps = {
  */
 export function TimeSlotPicker({
   groups,
+  value,
   defaultValue,
   onSlotChange,
 }: TimeSlotPickerProps) {
   return (
     <div className="@container/times">
+      {/* aria-label, not a visually hidden Label: see DayPicker. */}
       <RadioGroup
+        aria-label="Time"
+        value={value}
         defaultValue={defaultValue}
         onChange={onSlotChange}
-        className="grid gap-5 @2xl/times:auto-cols-fr @2xl/times:grid-flow-col"
+        className="grid gap-5 @xl/times:auto-cols-fr @xl/times:grid-flow-col"
       >
-        <Label className="sr-only">Time</Label>
         {groups.map((group) => (
           <div
             key={group.label}
@@ -50,20 +57,24 @@ export function TimeSlotPicker({
               className="font-display text-sm font-bold tracking-widest text-line/80 uppercase"
             >
               {group.label}
+              <span className="ml-2 font-sans font-medium tracking-normal tabular-nums opacity-80">
+                {group.slots.length}
+              </span>
             </p>
-            <div className="grid grid-cols-1 gap-2 @md:grid-cols-2 @3xl:grid-cols-3">
+            {/* Start times only, as many 5.25rem columns as fit: three on a
+                phone, two per group when the groups sit side by side. */}
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))] gap-2">
               {group.slots.map((slot) => (
                 <Radio
                   key={slot.id}
                   value={slot.id}
                   aria-label={`${group.label}, ${slot.label}, ${slot.durationMinutes} minutes`}
-                  className="flex min-h-11 cursor-default items-center justify-between gap-2 rounded-full border-2 border-line/60 px-4 py-2 text-line transition-colors hover:border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ball selected:border-ball selected:bg-ball selected:text-ink forced-colors:selected:outline-2"
+                  className="relative flex min-h-11 cursor-default items-center justify-center rounded-full border-2 border-line/60 px-1 py-2 text-line transition-colors hover:border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ball selected:border-ball selected:bg-ball selected:text-ink forced-colors:selected:outline-2"
                 >
-                  <span className="font-semibold whitespace-nowrap tabular-nums">
-                    {slot.label}
-                  </span>
-                  <span className="text-xs font-medium whitespace-nowrap tabular-nums opacity-80">
-                    {slot.durationMinutes} min
+                  {/* The start only: the length picker shows the length and
+                      the Book button the range. Screen readers hear both. */}
+                  <span className="text-[0.9375rem] font-semibold whitespace-nowrap tabular-nums md:text-base">
+                    {slot.startLabel}
                   </span>
                 </Radio>
               ))}

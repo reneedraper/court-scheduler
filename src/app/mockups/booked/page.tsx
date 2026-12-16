@@ -13,7 +13,7 @@ export default function BookedMockup() {
       <ScreenTitle>
         Game on<span className="text-ball">.</span>
       </ScreenTitle>
-      <div className="lg:max-w-xl">
+      <div className="md:max-w-xl">
         <BookingCard
           clubName="Riverside"
           courtName="Court 3"
@@ -24,13 +24,13 @@ export default function BookedMockup() {
           isNewMember
         />
       </div>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
         <Link
           href="/mockups/my-bookings"
           className={buttonStyles({
             variant: "line",
             fullWidth: true,
-            className: "lg:w-auto",
+            className: "md:w-auto",
           })}
         >
           My bookings

@@ -52,24 +52,64 @@ export const TIME_GROUPS: TimeSlotGroup[] = [
   {
     label: "Morning",
     slots: [
-      { id: "0700-60", label: "7:00–8:00 AM", durationMinutes: 60 },
-      { id: "0800-60", label: "8:00–9:00 AM", durationMinutes: 60 },
-      { id: "0900-90", label: "9:00–10:30 AM", durationMinutes: 90 },
-      { id: "1030-60", label: "10:30–11:30 AM", durationMinutes: 60 },
+      {
+        id: "0700-60",
+        label: "7:00–8:00 AM",
+        startLabel: "7:00 AM",
+        durationMinutes: 60,
+      },
+      {
+        id: "0800-60",
+        label: "8:00–9:00 AM",
+        startLabel: "8:00 AM",
+        durationMinutes: 60,
+      },
+      {
+        id: "0900-90",
+        label: "9:00–10:30 AM",
+        startLabel: "9:00 AM",
+        durationMinutes: 90,
+      },
+      {
+        id: "1030-60",
+        label: "10:30–11:30 AM",
+        startLabel: "10:30 AM",
+        durationMinutes: 60,
+      },
     ],
   },
   {
     label: "Afternoon",
     slots: [
-      { id: "1300-60", label: "1:00–2:00 PM", durationMinutes: 60 },
-      { id: "1500-60", label: "3:00–4:00 PM", durationMinutes: 60 },
+      {
+        id: "1300-60",
+        label: "1:00–2:00 PM",
+        startLabel: "1:00 PM",
+        durationMinutes: 60,
+      },
+      {
+        id: "1500-60",
+        label: "3:00–4:00 PM",
+        startLabel: "3:00 PM",
+        durationMinutes: 60,
+      },
     ],
   },
   {
     label: "Evening",
     slots: [
-      { id: "1800-60", label: "6:00–7:00 PM", durationMinutes: 60 },
-      { id: "1900-90", label: "7:00–8:30 PM", durationMinutes: 90 },
+      {
+        id: "1800-60",
+        label: "6:00–7:00 PM",
+        startLabel: "6:00 PM",
+        durationMinutes: 60,
+      },
+      {
+        id: "1900-90",
+        label: "7:00–8:30 PM",
+        startLabel: "7:00 PM",
+        durationMinutes: 90,
+      },
     ],
   },
 ];
@@ -78,9 +118,24 @@ export const NEAREST_TIMES: TimeSlotGroup[] = [
   {
     label: "Nearest open times",
     slots: [
-      { id: "0800-60", label: "8:00–9:00 AM", durationMinutes: 60 },
-      { id: "1030-60", label: "10:30–11:30 AM", durationMinutes: 60 },
-      { id: "1300-60", label: "1:00–2:00 PM", durationMinutes: 60 },
+      {
+        id: "0800-60",
+        label: "8:00–9:00 AM",
+        startLabel: "8:00 AM",
+        durationMinutes: 60,
+      },
+      {
+        id: "1030-60",
+        label: "10:30–11:30 AM",
+        startLabel: "10:30 AM",
+        durationMinutes: 60,
+      },
+      {
+        id: "1300-60",
+        label: "1:00–2:00 PM",
+        startLabel: "1:00 PM",
+        durationMinutes: 60,
+      },
     ],
   },
 ];

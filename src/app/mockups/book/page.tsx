@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AppShell, CourtPanel, ScreenTitle } from "@/components/ui/app-shell";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { PhoneField } from "@/components/ui/phone-field.client";
@@ -8,6 +8,15 @@ import { CHOSEN } from "../_data";
 
 export const metadata = { title: "Your details · Deuce mockup" };
 
+/**
+ * The mockup has nothing to save, so submitting just moves on. A real
+ * <form> matters anyway: browsers only offer autofill for fields inside one.
+ */
+async function continueToCode() {
+  "use server";
+  redirect("/mockups/code");
+}
+
 export default function BookMockup() {
   return (
     <AppShell>
@@ -15,8 +24,12 @@ export default function BookMockup() {
       <p className="font-semibold">
         Tennis · {CHOSEN.dateLabel} · {CHOSEN.timeLabel}
       </p>
-      <CourtPanel>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <form
+        action={continueToCode}
+        autoComplete="on"
+        className="flex w-full max-w-md flex-col gap-4 md:gap-6"
+      >
+        <CourtPanel>
           <TextField
             label="First name"
             name="firstName"
@@ -29,8 +42,6 @@ export default function BookMockup() {
             autoComplete="family-name"
             isRequired
           />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
           <PhoneField
             label="Mobile phone"
             name="phone"
@@ -46,18 +57,18 @@ export default function BookMockup() {
             spellCheck="false"
             description="From Northside or Riverside, if you have one."
           />
-        </div>
-      </CourtPanel>
-      <Link
-        href="/mockups/code"
-        className={buttonStyles({
-          size: "lg",
-          fullWidth: true,
-          className: "lg:w-auto lg:self-end",
-        })}
-      >
-        Text me a code
-      </Link>
+        </CourtPanel>
+        <button
+          type="submit"
+          className={buttonStyles({
+            size: "lg",
+            fullWidth: true,
+            className: "md:w-auto md:self-end",
+          })}
+        >
+          Text me a code
+        </button>
+      </form>
       <MockupNav />
     </AppShell>
   );

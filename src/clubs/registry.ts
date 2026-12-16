@@ -13,6 +13,8 @@ import { createRiversideMemberStore } from "./riverside/member-sync";
 /** One row of the clubs table, with the API key already decrypted. */
 export interface ClubConfig {
   id: string;
+  /** Shown to people, e.g. "Northside Racquet Club". */
+  name: string;
   /** Which adapter speaks this club's API, e.g. "northside-v1". */
   adapter: string;
   baseUrl: string;

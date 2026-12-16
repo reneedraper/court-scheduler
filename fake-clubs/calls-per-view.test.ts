@@ -41,6 +41,7 @@ function adapters(): ClubAdapter[] {
   run++;
   const club = (id: string, adapter: string, url: string): ClubConfig => ({
     id: `${id}-${run}`,
+    name: id,
     adapter,
     baseUrl: url,
     apiKey: KEY,
