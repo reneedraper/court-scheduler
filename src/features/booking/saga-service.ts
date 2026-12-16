@@ -37,6 +37,7 @@ import {
   type ClubIdentity,
 } from "./member-service";
 import { nearestTimes } from "./nearest-times";
+import { describeError } from "@/lib/describe-error";
 
 // The booking saga (decisions.md). For one person and one time:
 //   1. re-check the time live with every club (the list may be stale),
@@ -223,7 +224,7 @@ export async function runBookingSaga(
           log(`${clubId}: member refused: ${created.reason}`);
         }
       } catch (error) {
-        log(`${clubId}: creating a member failed: ${describe(error)}`);
+        log(`${clubId}: creating a member failed: ${describeError(error)}`);
       }
     }
     if (member.kind !== "member") {
@@ -244,7 +245,7 @@ export async function runBookingSaga(
         memberExternalId: member.externalId,
       });
     } catch (error) {
-      log(`${clubId}: booking failed: ${describe(error)}`);
+      log(`${clubId}: booking failed: ${describeError(error)}`);
       if (
         error instanceof ClubError &&
         (error.kind === "unavailable" || error.kind === "auth")
@@ -315,14 +316,14 @@ async function recordClubBooking(
   }
   // Our hold expired and was cleared, or the database failed: undo.
   log(
-    `${adapter.clubId}: couldn't record booking ${externalId}, cancelling it: ${error ? describe(error) : "hold no longer held"}`,
+    `${adapter.clubId}: couldn't record booking ${externalId}, cancelling it: ${error ? describeError(error) : "hold no longer held"}`,
   );
   try {
     await adapter.cancel(externalId);
     await failBooking(db, bookingId, "undone").catch(() => {});
   } catch (cancelError) {
     log(
-      `${adapter.clubId}: booking ${externalId} needs reconciliation: ${describe(cancelError)}`,
+      `${adapter.clubId}: booking ${externalId} needs reconciliation: ${describeError(cancelError)}`,
     );
     await failBooking(db, bookingId, "needs_reconciliation", externalId).catch(
       () => {},
@@ -399,7 +400,7 @@ export async function checkBooking(
   try {
     atClub = await adapter.getBookings(date);
   } catch (error) {
-    log(`${booking.clubId}: checking booking failed: ${describe(error)}`);
+    log(`${booking.clubId}: checking booking failed: ${describeError(error)}`);
     return stillPending;
   }
 
@@ -445,10 +446,4 @@ export function clubName(
   clubId: string,
 ): string {
   return clubs.find((c) => c.id === clubId)?.name ?? clubId;
-}
-
-/** For logs: club errors carry no personal data. */
-export function describe(error: unknown): string {
-  if (error instanceof ClubError) return `${error.kind}: ${error.message}`;
-  return error instanceof Error ? `${error.name}: ${error.message}` : "unknown";
 }

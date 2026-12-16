@@ -8,6 +8,7 @@ import { clubMembers, people } from "@/db/schema";
 import type { E164 } from "@/features/identity/phone";
 
 import { matchByPhone, pickDuplicate, trustMemberId } from "./member-match";
+import { describeError } from "@/lib/describe-error";
 
 // Finds the member record a person books under at each club, silently and
 // only after their phone is verified (decisions.md: never show other
@@ -108,7 +109,7 @@ export async function resolveIdentities(
             : { kind: match.kind === "none" ? "create" : "name_mismatch" },
         ];
       } catch (error) {
-        log(`${clubId}: member lookup failed: ${describe(error)}`);
+        log(`${clubId}: member lookup failed: ${describeError(error)}`);
         return [clubId, { kind: "unavailable" }];
       }
     }),
@@ -287,9 +288,4 @@ function rowToMember(row: typeof clubMembers.$inferSelect): ClubMember {
     email: row.email,
     birthDate: row.birthDate,
   };
-}
-
-/** For logs: never the phone or names. */
-function describe(error: unknown): string {
-  return error instanceof Error ? `${error.name}: ${error.message}` : "unknown";
 }

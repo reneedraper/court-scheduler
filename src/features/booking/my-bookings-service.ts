@@ -8,12 +8,8 @@ import {
   markCancelled,
   type BookingView,
 } from "./ledger-service";
-import {
-  clubName,
-  describe,
-  settlePending,
-  type SagaDeps,
-} from "./saga-service";
+import { clubName, settlePending, type SagaDeps } from "./saga-service";
+import { describeError } from "@/lib/describe-error";
 
 // My bookings (decisions.md): only bookings made through our app, synced
 // with the clubs on every visit (one call per club per date), and cancel,
@@ -73,7 +69,9 @@ export async function syncMyBookings(
           first.start.toZonedDateTimeISO(first.timeZone).toPlainDate(),
         );
       } catch (error) {
-        log(`${first.clubId}: syncing bookings failed: ${describe(error)}`);
+        log(
+          `${first.clubId}: syncing bookings failed: ${describeError(error)}`,
+        );
         unanswered.add(clubName(clubs, first.clubId));
         return;
       }
@@ -139,7 +137,7 @@ export async function cancelMyBooking(
   try {
     result = await adapter.cancel(booking.externalId);
   } catch (error) {
-    log(`${booking.clubId}: cancelling failed: ${describe(error)}`);
+    log(`${booking.clubId}: cancelling failed: ${describeError(error)}`);
     return { kind: "unanswered", clubName };
   }
   if (result.kind !== "cancelled") {

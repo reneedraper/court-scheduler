@@ -50,7 +50,9 @@ export const riversideMemberSchema = z.object({
   lastName: z.string(),
   phone: z.string(),
   email: z.string().nullish(),
-  dateOfBirth: z.string().nullish(),
+  // A date that isn't one (a front-desk typo) counts as unknown: it would
+  // otherwise fail the date column, and with it every member sync.
+  dateOfBirth: z.iso.date().nullish().catch(null),
   updatedAt: timestamp,
 });
 export type RiversideMember = z.infer<typeof riversideMemberSchema>;

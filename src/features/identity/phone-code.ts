@@ -12,6 +12,7 @@ import { toE164, type E164 } from "./phone";
 import { allowRequest, clientIp, type Limit } from "./rate-limit";
 import { chooseSessionPerson } from "./session-person";
 import { supabaseServerClient } from "./supabase-server";
+import { describeError } from "@/lib/describe-error";
 
 // The phone-code steps shared by sign-in and booking: check the details,
 // text a code, then check the code and sign the person in.
@@ -61,7 +62,7 @@ async function withinLimit(limit: Limit): Promise<boolean> {
   } catch (error) {
     console.error(
       `rate limit ${limit.name}: check failed, allowing`,
-      error instanceof Error ? error.name : "unknown",
+      describeError(error),
     );
     return true;
   }
@@ -110,7 +111,9 @@ export async function sendPhoneCode(phone: E164): Promise<SendCodeResult> {
     // Same wording whether or not the number has an account (decision B).
     const tooSoon =
       error.code === "over_sms_send_rate_limit" || error.status === 429;
-    if (!tooSoon) console.error("phone code: sending a code failed", error);
+    if (!tooSoon) {
+      console.error("phone code: sending a code failed", describeError(error));
+    }
     return {
       ok: false,
       error: tooSoon

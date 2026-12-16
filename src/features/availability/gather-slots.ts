@@ -4,7 +4,7 @@
 import type { Temporal } from "temporal-polyfill";
 
 import type { ClubAdapter, OpenSlot, Sport } from "@/clubs/adapter";
-import { ClubError } from "@/clubs/errors";
+import { describeError } from "@/lib/describe-error";
 
 /**
  * The whole budget for one club, across all its calls. Riverside needs
@@ -64,7 +64,7 @@ export async function gatherClubSlots(
   } = options;
 
   const open = await breaker.openClubIds(now).catch((error: unknown) => {
-    log(`Circuit breaker state unavailable: ${describe(error)}`);
+    log(`Circuit breaker state unavailable: ${describeError(error)}`);
     return new Set<string>();
   });
 
@@ -81,14 +81,14 @@ export async function gatherClubSlots(
           deadlineMs,
         );
         await breaker.recordSuccess(clubId).catch((error: unknown) => {
-          log(`${clubId}: recording success failed: ${describe(error)}`);
+          log(`${clubId}: recording success failed: ${describeError(error)}`);
         });
         return { clubId, status: "ok", slots };
       } catch (error) {
         const reason = error instanceof DeadlineExceeded ? "timeout" : "error";
-        log(`${clubId}: open slots ${reason}: ${describe(error)}`);
+        log(`${clubId}: open slots ${reason}: ${describeError(error)}`);
         await breaker.recordFailure(clubId, now).catch((e: unknown) => {
-          log(`${clubId}: recording failure failed: ${describe(e)}`);
+          log(`${clubId}: recording failure failed: ${describeError(e)}`);
         });
         return { clubId, status: "unavailable", reason };
       }
@@ -110,10 +110,4 @@ async function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
   } finally {
     clearTimeout(timer);
   }
-}
-
-/** For logs. Open-slot calls carry a date and a sport, no personal data. */
-function describe(error: unknown): string {
-  if (error instanceof ClubError) return `${error.kind}: ${error.message}`;
-  return error instanceof Error ? `${error.name}: ${error.message}` : "unknown";
 }

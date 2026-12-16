@@ -34,6 +34,7 @@ import {
   type Guardrail,
 } from "./booking-service";
 import type { BookingView } from "./ledger-service";
+import { describeError } from "@/lib/describe-error";
 
 export type BookDetailsValues = PersonDetailsValues & { memberId: string };
 
@@ -204,7 +205,7 @@ async function bookingTimeZone(): Promise<string | null> {
 async function book(request: BookingRequest): Promise<BookState> {
   const [outcome, timeZone] = await Promise.all([
     requestBooking(request).catch((error: unknown): BookingOutcome => {
-      console.error("booking failed", error);
+      console.error("booking failed", describeError(error));
       return { kind: "error" };
     }),
     bookingTimeZone(),
@@ -299,7 +300,7 @@ async function checkStep(form: FormData): Promise<BookState> {
 
   const outcome = await checkBookingStatus(person.id, bookingId.data).catch(
     (error: unknown) => {
-      console.error("checking a booking failed", error);
+      console.error("checking a booking failed", describeError(error));
       return { kind: "pending", clubName } as const;
     },
   );

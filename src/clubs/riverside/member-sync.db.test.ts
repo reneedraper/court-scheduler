@@ -1,6 +1,6 @@
 // Runs against the Supabase local stack (npm run db:start), never the
 // hosted database.
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -119,6 +119,54 @@ describe("syncRiversideMembers", () => {
       syncRiversideMembers(db, CLUB, client),
     ]);
     expect(await membersOf()).toHaveLength(membersPage.members.length);
+  });
+
+  it("stores an unknown birth date when the club's isn't a real date", async () => {
+    const [first, ...rest] = membersPage.members;
+    server.use(
+      http.get(`${BASE}/v1/members`, () =>
+        HttpResponse.json({
+          ...membersPage,
+          members: [{ ...first!, dateOfBirth: "1979-13-45" }, ...rest],
+        }),
+      ),
+    );
+
+    await syncRiversideMembers(db, CLUB, client);
+
+    const [row] = await db
+      .select({ birthDate: clubMembers.birthDate })
+      .from(clubMembers)
+      .where(
+        and(
+          eq(clubMembers.clubId, CLUB),
+          eq(clubMembers.externalId, String(first!.memberNumber)),
+        ),
+      );
+    expect(row?.birthDate).toBeNull();
+  });
+
+  it("copies every member when there are more than one insert holds", async () => {
+    const template = membersPage.members[0]!;
+    const pages = 7;
+    server.use(
+      http.get(`${BASE}/v1/members`, ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get("page"));
+        return HttpResponse.json({
+          page,
+          pageSize: 100,
+          hasMore: page < pages,
+          members: Array.from({ length: 100 }, (_, i) => ({
+            ...template,
+            memberNumber: 30000 + (page - 1) * 100 + i,
+          })),
+        });
+      }),
+    );
+
+    const { synced } = await syncRiversideMembers(db, CLUB, client);
+
+    expect([synced, (await membersOf()).length]).toEqual([700, 700]);
   });
 
   it("normalizes every front-desk phone format", async () => {

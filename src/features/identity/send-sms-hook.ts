@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import type { CodeSender } from "./code-sender";
 import { toE164 } from "./phone";
+import { describeError } from "@/lib/describe-error";
 
 // Supabase Auth calls this with every sign-in code (the Send SMS hook).
 // Only the fields we use are checked: Supabase may add others.
@@ -53,7 +54,7 @@ export async function handleSendSmsHook(
   try {
     await sender.send(phone, parsed.data.sms.otp);
   } catch (error) {
-    console.error("send-sms hook: sending failed", error);
+    console.error("send-sms hook: sending failed", describeError(error));
     return hookError(502, "We couldn't send the code. Try again.");
   }
   return Response.json({});

@@ -14,6 +14,11 @@ import type { RiversideClient, RiversideMember } from "./client";
 const PAGE_SIZE = 100;
 /** Stops a misbehaving API (hasMore forever) from looping without end. */
 const MAX_PAGES = 100;
+/**
+ * Members per insert: 8 values each stays far under Postgres's 65,535
+ * parameters a query (a first sync can bring up to 10,000 members).
+ */
+const UPSERT_CHUNK = 500;
 
 /**
  * Copies new and changed Riverside members into club_members. Riverside
@@ -67,33 +72,9 @@ export async function syncRiversideMembers(
   ).updatedAt;
 
   await db.transaction(async (tx) => {
-    await tx
-      .insert(clubMembers)
-      .values(
-        members.map((member) => ({
-          clubId,
-          externalId: String(member.memberNumber),
-          firstName: member.firstName,
-          lastName: member.lastName,
-          phoneRaw: member.phone,
-          phoneE164: toE164(member.phone),
-          email: member.email ?? null,
-          birthDate: member.dateOfBirth ?? null,
-        })),
-      )
-      .onConflictDoUpdate({
-        target: [clubMembers.clubId, clubMembers.externalId],
-        // person_id and created_by_us are ours, so they are left alone.
-        set: {
-          firstName: sql`excluded.first_name`,
-          lastName: sql`excluded.last_name`,
-          phoneRaw: sql`excluded.phone_raw`,
-          phoneE164: sql`excluded.phone_e164`,
-          email: sql`excluded.email`,
-          birthDate: sql`excluded.birth_date`,
-          syncedAt: sql`now()`,
-        },
-      });
+    for (let i = 0; i < members.length; i += UPSERT_CHUNK) {
+      await upsertMembers(tx, clubId, members.slice(i, i + UPSERT_CHUNK));
+    }
     await tx
       .update(clubs)
       .set({
@@ -103,6 +84,41 @@ export async function syncRiversideMembers(
   });
 
   return { synced: members.length };
+}
+
+/** Idempotent: inserts new members and refreshes known ones. */
+async function upsertMembers(
+  tx: Parameters<Parameters<Db["transaction"]>[0]>[0],
+  clubId: string,
+  members: readonly RiversideMember[],
+): Promise<void> {
+  await tx
+    .insert(clubMembers)
+    .values(
+      members.map((member) => ({
+        clubId,
+        externalId: String(member.memberNumber),
+        firstName: member.firstName,
+        lastName: member.lastName,
+        phoneRaw: member.phone,
+        phoneE164: toE164(member.phone),
+        email: member.email ?? null,
+        birthDate: member.dateOfBirth ?? null,
+      })),
+    )
+    .onConflictDoUpdate({
+      target: [clubMembers.clubId, clubMembers.externalId],
+      // person_id and created_by_us are ours, so they are left alone.
+      set: {
+        firstName: sql`excluded.first_name`,
+        lastName: sql`excluded.last_name`,
+        phoneRaw: sql`excluded.phone_raw`,
+        phoneE164: sql`excluded.phone_e164`,
+        email: sql`excluded.email`,
+        birthDate: sql`excluded.birth_date`,
+        syncedAt: sql`now()`,
+      },
+    });
 }
 
 /** Syncs, then looks the phone up in our copy. */

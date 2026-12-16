@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getCurrentPerson } from "@/features/identity/current-person";
 
 import { cancelBooking, type CancelOutcome } from "./booking-service";
+import { describeError } from "@/lib/describe-error";
 
 export type CancelState = { ok: true } | { ok: false; error: string };
 
@@ -25,7 +26,7 @@ export async function cancelBookingAction(
 
   const outcome = await cancelBooking(person.id, id.data).catch(
     (error: unknown): CancelOutcome => {
-      console.error("cancelling a booking failed", error);
+      console.error("cancelling a booking failed", describeError(error));
       return { kind: "unanswered", clubName: "The club" };
     },
   );
