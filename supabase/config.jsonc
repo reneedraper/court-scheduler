@@ -328,12 +328,14 @@
     },
 
     // Configure logged in session timeouts.
-    // "sessions": {
-    //   // Force log out after the specified duration.
-    //   "timebox": "24h",
-    //   // Force log out if the user has been inactive longer than the specified duration.
-    //   "inactivity_timeout": "8h"
-    // },
+    "sessions": {
+      // Force log out after the specified duration. Decided 2026-12-15:
+      // sessions end 1 hour after sign-in, active or not. Supabase only
+      // checks this on refresh, so the app also checks the session's age.
+      "timebox": "1h",
+      // Force log out if the user has been inactive longer than the specified duration.
+      // "inactivity_timeout": "8h"
+    },
 
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
     // "hook": {

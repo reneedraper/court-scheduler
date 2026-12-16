@@ -6,21 +6,21 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 
 ## Product
 
-| Decision                                                                                                        | Status  | Why, briefly                                                         |
-| --------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
-| Anyone can book, member or not; create the member at the booked club if needed                                  | Decided | Confirmed with the graders                                           |
-| Browse first: pick day and sport, see times without signing in                                                  | Decided | The time list doesn't depend on who you are                          |
-| Verify the phone with a one-time code before any booking                                                        | Decided | Makes the phone a strong identity signal; stops fake-number bookings |
-| Nothing is held for unverified people                                                                           | Decided | Holding for fake numbers lets anyone block every court               |
-| Never show other members' names or details                                                                      | Decided | The demo's dev panel lets anyone "verify" any phone                  |
-| Phone field formats as you type `(303) 555-0142` and won't submit an invalid US number; the server checks again | Decided | Fewer typos reach the clubs; browsers can't be trusted               |
-| Merge slots only on an identical time range; different lengths are separate rows                                | Decided | The brief says so                                                    |
-| Club choice: existing member, then single-sport courts, then least wasted gap, then a stable tiebreaker         | Decided | No new member records; keeps Riverside's shared courts free          |
-| No buffer between bookings                                                                                      | Decided | Seen in live data                                                    |
-| Booked screen: club and court, sport, local time, member number                                                 | Decided | The brief requires showing the club                                  |
-| Login flow vs booking-only                                                                                      | Open    | Paused; affects sessions and the auth link                           |
-| Always say "we sent a code" and look nothing up until verified                                                  | Open    | Avoids revealing who is a member                                     |
-| First screen and time list layout                                                                               | Open    | Leaning: compact grid grouped Morning / Afternoon / Evening          |
+| Decision                                                                                                         | Status  | Why, briefly                                                                            |
+| ---------------------------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| Anyone can book, member or not; create the member at the booked club if needed                                   | Decided | Confirmed with the graders                                                              |
+| Browse first: pick day and sport, see times without signing in                                                   | Decided | The time list doesn't depend on who you are                                             |
+| Verify the phone with a one-time code before any booking                                                         | Decided | Makes the phone a strong identity signal; stops fake-number bookings                    |
+| Nothing is held for unverified people                                                                            | Decided | Holding for fake numbers lets anyone block every court                                  |
+| Never show other members' names or details                                                                       | Decided | The demo's dev panel lets anyone "verify" any phone                                     |
+| Phone field formats as you type `(303) 555-0142` and won't submit an invalid US number; the server checks again  | Decided | Fewer typos reach the clubs; browsers can't be trusted                                  |
+| Merge slots only on an identical time range; different lengths are separate rows                                 | Decided | The brief says so                                                                       |
+| Club choice: existing member, then single-sport courts, then least wasted gap, then a stable tiebreaker          | Decided | No new member records; keeps Riverside's shared courts free                             |
+| No buffer between bookings                                                                                       | Decided | Seen in live data                                                                       |
+| Booked screen: club and court, sport, local time, member number                                                  | Decided | The brief requires showing the club                                                     |
+| Optional sign-in: people can sign in, or just book with a code; sessions end 1 hour after sign-in, active or not | Decided | Returning members get one-tap booking; a short session limits a shared or stolen device |
+| Always say "we sent a code" and look nothing up until verified                                                   | Open    | Avoids revealing who is a member                                                        |
+| First screen and time list layout                                                                                | Open    | Leaning: compact grid grouped Morning / Afternoon / Evening                             |
 
 ## Architecture
 
@@ -60,16 +60,16 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 
 ## Database
 
-| Decision                                                                       | Status  | Why, briefly                                                           |
-| ------------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------- |
-| Tables: `clubs`, `people`, `club_members`, `bookings`                          | Decided | One person links each club's own member records                        |
-| Exclusion constraints: no overlapping active bookings per court, or per person | Decided | Postgres refuses double bookings however many requests race            |
-| Half-open time ranges `[start, end)`                                           | Decided | Back-to-back bookings are allowed                                      |
-| Expired holds cleared when a new hold is inserted                              | Decided | A constraint can't use "now"; no cron needed                           |
-| "Max 3 upcoming bookings" checked in app code under a per-person lock          | Decided | Constraints can't count rows                                           |
-| RLS on every table, no policies                                                | Decided | Locks Supabase's public table API; the server bypasses RLS             |
-| Link people to Supabase Auth users                                             | Open    | One phone can belong to several people; waits on login vs booking-only |
-| Revoke EXECUTE on Supabase's `rls_auto_enable()` from anon and authenticated   | Decided | Clears the advisor warning; the event trigger still fires              |
+| Decision                                                                       | Status  | Why, briefly                                                |
+| ------------------------------------------------------------------------------ | ------- | ----------------------------------------------------------- |
+| Tables: `clubs`, `people`, `club_members`, `bookings`                          | Decided | One person links each club's own member records             |
+| Exclusion constraints: no overlapping active bookings per court, or per person | Decided | Postgres refuses double bookings however many requests race |
+| Half-open time ranges `[start, end)`                                           | Decided | Back-to-back bookings are allowed                           |
+| Expired holds cleared when a new hold is inserted                              | Decided | A constraint can't use "now"; no cron needed                |
+| "Max 3 upcoming bookings" checked in app code under a per-person lock          | Decided | Constraints can't count rows                                |
+| RLS on every table, no policies                                                | Decided | Locks Supabase's public table API; the server bypasses RLS  |
+| Link people to Supabase Auth users                                             | Open    | One phone can belong to several people                      |
+| Revoke EXECUTE on Supabase's `rls_auto_enable()` from anon and authenticated   | Decided | Clears the advisor warning; the event trigger still fires   |
 
 ## Tooling
 
