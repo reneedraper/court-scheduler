@@ -21,6 +21,7 @@
     "db:push": "node scripts/db-push-remote.mjs",
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
+    "test:all": "vitest run",
     "test:watch": "vitest --project unit"
   },
   "dependencies": {
