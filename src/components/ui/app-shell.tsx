@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { NetDivider } from "./net";
 import { Wordmark } from "./wordmark";
 
 const WIDTH = {
@@ -35,10 +36,14 @@ export function AppShell({
         Skip to content
       </a>
       <header
-        className={`mx-auto flex w-full items-center justify-between px-4 pt-4 md:px-8 ${WIDTH[width]}`}
+        className={`mx-auto flex w-full flex-col gap-3 px-4 pt-4 md:px-8 ${WIDTH[width]}`}
       >
-        <Wordmark />
-        {headerAction}
+        <div className="flex items-center justify-between">
+          <Wordmark />
+          {headerAction}
+        </div>
+        {/* The net from the home page's court, as the header's border. */}
+        <NetDivider />
       </header>
       <main
         id="main"

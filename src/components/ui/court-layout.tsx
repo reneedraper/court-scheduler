@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { NET_MESH } from "./net";
+
 type CourtLayoutProps = {
   /** One side of the net. */
   left: ReactNode;
@@ -33,15 +35,12 @@ export function CourtLayout({ left, right }: CourtLayoutProps) {
   );
 }
 
-const MESH =
-  "bg-[repeating-linear-gradient(45deg,--alpha(var(--color-line)/35%)_0_1px,transparent_1px_6px),repeating-linear-gradient(-45deg,--alpha(var(--color-line)/35%)_0_1px,transparent_1px_6px)]";
-
 /** Mesh with a white tape; the posts stick out past the court. */
 function Net() {
   return (
     <div
       aria-hidden="true"
-      className={`relative -mx-3 h-5 border-y-2 border-line md:mx-0 md:-my-3 md:h-auto md:w-5 md:border-x-2 md:border-y-0 ${MESH}`}
+      className={`relative -mx-3 h-5 border-y-2 border-line md:mx-0 md:-my-3 md:h-auto md:w-5 md:border-x-2 md:border-y-0 ${NET_MESH}`}
     >
       <span className="absolute -top-1.5 -left-1 size-3 rounded-full bg-line md:-top-1 md:-left-1.5" />
       <span className="absolute -top-1.5 -right-1 size-3 rounded-full bg-line md:top-auto md:-bottom-1 md:-left-1.5" />
