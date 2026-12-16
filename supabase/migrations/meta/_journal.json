@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797386223657,
+      "tag": "20261216015703_init",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797386224853,
+      "tag": "20261216015704_booking_exclusion_constraints",
+      "breakpoints": true
+    }
+  ]
+}

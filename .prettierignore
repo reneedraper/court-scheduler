@@ -6,3 +6,6 @@ tsconfig.tsbuildinfo
 
 # Supabase CLI link state (git-ignored)
 supabase/.temp
+
+# drizzle-kit generated snapshots
+supabase/migrations/meta

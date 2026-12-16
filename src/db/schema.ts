@@ -1,0 +1,166 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+// Every table enables row-level security with no policies. The app connects
+// as the postgres role, which bypasses RLS, so this only shuts Supabase's
+// public Data API (anon and authenticated roles) out of our tables.
+
+const createdAt = timestamp({ withTimezone: true }).notNull().defaultNow();
+const updatedAt = timestamp({ withTimezone: true })
+  .notNull()
+  .defaultNow()
+  .$onUpdate(() => new Date());
+
+export const sport = pgEnum("sport", ["tennis", "pickleball"]);
+
+/**
+ * holding: we reserved the slot in our DB and are about to call the club.
+ * pending: we called the club and don't know the outcome yet (timeout).
+ * confirmed: the club booked it.
+ * failed: the club refused, or a stale hold was cleared.
+ * cancelled: the club confirmed the cancellation.
+ *
+ * holding, pending and confirmed count as "taking the court" in the
+ * exclusion constraints (see the hand-written migration).
+ */
+export const bookingStatus = pgEnum("booking_status", [
+  "holding",
+  "pending",
+  "confirmed",
+  "failed",
+  "cancelled",
+]);
+
+/**
+ * One row per club we book into. The adapter code lives in src/clubs/;
+ * `adapter` picks which one. API keys are encrypted by the app
+ * (AES-256-GCM) and added with a script, never in a migration.
+ */
+export const clubs = pgTable("clubs", {
+  /** A short slug, e.g. "northside". */
+  id: text().primaryKey(),
+  name: text().notNull(),
+  /** Which adapter talks to this club, e.g. "northside-v1". */
+  adapter: text().notNull(),
+  baseUrl: text().notNull(),
+  apiKeyEncrypted: text().notNull(),
+  /** IANA time zone from the club's own data, e.g. "America/Denver". */
+  timezone: text().notNull(),
+  enabled: boolean().notNull().default(true),
+  /** Circuit breaker, shared by every serverless instance. */
+  failureCount: integer().notNull().default(0),
+  openUntil: timestamp({ withTimezone: true }),
+  /** Riverside member sync: the newest updatedAt we have seen. */
+  memberSyncCursor: timestamp({ withTimezone: true }),
+  createdAt,
+  updatedAt,
+}).enableRLS();
+
+/** One human, across every club. Links to their club member records. */
+export const people = pgTable(
+  "people",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    firstName: text().notNull(),
+    lastName: text().notNull(),
+    /** Verified with a one-time code. Family members can share one. */
+    phoneE164: text("phone_e164").notNull(),
+    birthDate: date(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [index().on(t.phoneE164)],
+).enableRLS();
+
+/**
+ * A member record at one club, copied from the club's API. A person can
+ * have several at one club (Riverside has duplicates from the front desk).
+ */
+export const clubMembers = pgTable(
+  "club_members",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    clubId: text()
+      .notNull()
+      .references(() => clubs.id),
+    /** The club's own id: Northside "mb_7d1w5k", Riverside "20002". */
+    externalId: text().notNull(),
+    personId: uuid().references(() => people.id, { onDelete: "set null" }),
+    firstName: text().notNull(),
+    lastName: text().notNull(),
+    /** Exactly as the club returned it. */
+    phoneRaw: text().notNull(),
+    /** Null when the raw phone can't be parsed. */
+    phoneE164: text("phone_e164"),
+    email: text(),
+    birthDate: date(),
+    /** True when our app created this member at the club. */
+    createdByUs: boolean().notNull().default(false),
+    syncedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [
+    unique().on(t.clubId, t.externalId),
+    index().on(t.clubId, t.phoneE164),
+    index().on(t.personId),
+  ],
+).enableRLS();
+
+/**
+ * A booking made through our app. The flow is a saga: insert as holding
+ * (the exclusion constraints stop double booking), commit, call the club,
+ * then mark it confirmed or failed. Before inserting a hold, clear stale
+ * holds (holdExpiresAt in the past) on that court, so a crashed request
+ * can't block it forever.
+ */
+export const bookings = pgTable(
+  "bookings",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    personId: uuid()
+      .notNull()
+      .references(() => people.id),
+    clubId: text()
+      .notNull()
+      .references(() => clubs.id),
+    /** Null until we know (or create) the member at the club. */
+    clubMemberId: uuid().references(() => clubMembers.id),
+    /** The club's own court id: Northside "A-T1", Riverside "3". */
+    courtId: text().notNull(),
+    sport: sport().notNull(),
+    /** Northside reservation type id or Riverside activity code. */
+    activity: text().notNull(),
+    startsAt: timestamp({ withTimezone: true }).notNull(),
+    endsAt: timestamp({ withTimezone: true }).notNull(),
+    status: bookingStatus().notNull().default("holding"),
+    /** The club's booking id, once it has one. */
+    externalId: text(),
+    holdExpiresAt: timestamp({ withTimezone: true }),
+    failureReason: text(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [
+    unique().on(t.clubId, t.externalId),
+    index().on(t.personId, t.startsAt),
+    index().on(t.clubMemberId),
+    check("bookings_ends_after_starts", sql`${t.endsAt} > ${t.startsAt}`),
+    check(
+      "bookings_hold_has_expiry",
+      sql`${t.status} <> 'holding' or ${t.holdExpiresAt} is not null`,
+    ),
+  ],
+).enableRLS();
