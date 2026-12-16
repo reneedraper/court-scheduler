@@ -16,32 +16,34 @@ export default function MyBookingsMockup() {
         >
           Upcoming
         </h2>
-        <BookingCard
-          headingLevel={3}
-          clubName="Riverside"
-          courtName="Court 3"
-          sport="tennis"
-          dateLabel="Wednesday, Dec 16"
-          timeLabel="9:00–10:30 AM MST"
-          memberNumber="20018"
-        >
-          <CancelBookingDemo summary="Riverside, Court 3, Wednesday 9:00 AM" />
-        </BookingCard>
-        <BookingCard
-          headingLevel={3}
-          status="pending"
-          clubName="Northside"
-          courtName="Pickleball 2"
-          sport="pickleball"
-          dateLabel="Saturday, Dec 19"
-          timeLabel="10:00–11:00 AM MST"
-          memberNumber="mb_7d1w5k"
-        >
-          <p className="text-sm text-pretty text-line/80">
-            Northside hasn&rsquo;t confirmed yet. We&rsquo;ll check again next
-            time you open this page.
-          </p>
-        </BookingCard>
+        <div className="grid items-start gap-4 lg:grid-cols-2">
+          <BookingCard
+            headingLevel={3}
+            clubName="Riverside"
+            courtName="Court 3"
+            sport="tennis"
+            dateLabel="Wednesday, Dec 16"
+            timeLabel="9:00–10:30 AM MST"
+            memberNumber="20018"
+          >
+            <CancelBookingDemo summary="Riverside, Court 3, Wednesday 9:00 AM" />
+          </BookingCard>
+          <BookingCard
+            headingLevel={3}
+            status="pending"
+            clubName="Northside"
+            courtName="Pickleball 2"
+            sport="pickleball"
+            dateLabel="Saturday, Dec 19"
+            timeLabel="10:00–11:00 AM MST"
+            memberNumber="mb_7d1w5k"
+          >
+            <p className="text-sm text-pretty text-line/80">
+              Northside hasn&rsquo;t confirmed yet. We&rsquo;ll check again next
+              time you open this page.
+            </p>
+          </BookingCard>
+        </div>
       </section>
       <details className="group rounded-court border-2 border-line/60">
         <summary className="flex min-h-11 cursor-default list-none items-center justify-between px-4 font-display text-xl font-bold uppercase [&::-webkit-details-marker]:hidden">
@@ -53,7 +55,7 @@ export default function MyBookingsMockup() {
             +
           </span>
         </summary>
-        <div className="flex flex-col gap-4 p-4 pt-0">
+        <div className="grid items-start gap-4 p-4 pt-0 lg:grid-cols-2">
           <BookingCard
             headingLevel={3}
             status="cancelled"

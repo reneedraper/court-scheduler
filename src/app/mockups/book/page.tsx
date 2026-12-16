@@ -29,26 +29,32 @@ export default function BookMockup() {
             isRequired
           />
         </div>
-        <TextField
-          label="Mobile phone"
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          isRequired
-          placeholder="(555) 555-0142…"
-          description="We text a code to check it’s you. US numbers only."
-        />
-        <TextField
-          label="Member number (optional)"
-          name="memberId"
-          autoComplete="off"
-          spellCheck="false"
-          description="From Northside or Riverside, if you have one."
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField
+            label="Mobile phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            isRequired
+            placeholder="(555) 555-0142…"
+            description="We text a code to check it’s you. US numbers only."
+          />
+          <TextField
+            label="Member number (optional)"
+            name="memberId"
+            autoComplete="off"
+            spellCheck="false"
+            description="From Northside or Riverside, if you have one."
+          />
+        </div>
       </CourtPanel>
       <Link
         href="/mockups/code"
-        className={buttonStyles({ size: "lg", fullWidth: true })}
+        className={buttonStyles({
+          size: "lg",
+          fullWidth: true,
+          className: "lg:w-auto lg:self-end",
+        })}
       >
         Text me a code
       </Link>

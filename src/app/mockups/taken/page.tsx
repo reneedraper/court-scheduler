@@ -26,7 +26,11 @@ export default function TakenMockup() {
       </CourtPanel>
       <Link
         href="/mockups/confirming"
-        className={buttonStyles({ size: "lg", fullWidth: true })}
+        className={buttonStyles({
+          size: "lg",
+          fullWidth: true,
+          className: "lg:w-auto lg:self-end",
+        })}
       >
         Book this time
       </Link>

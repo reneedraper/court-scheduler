@@ -1,14 +1,31 @@
 import type { ReactNode } from "react";
 import { Wordmark } from "./wordmark";
 
+const WIDTH = {
+  /** One phone-width column, every screen size. */
+  narrow: "max-w-md",
+  /** A wider single column on big screens. */
+  wide: "max-w-md lg:max-w-4xl",
+  /** Room for side-by-side panes on big screens. */
+  full: "max-w-md lg:max-w-6xl",
+} as const;
+
 type AppShellProps = {
   children: ReactNode;
+  width?: keyof typeof WIDTH;
   /** Optional right side of the header, e.g. a My bookings link. */
   headerAction?: ReactNode;
 };
 
-/** Mobile-first centered column on the green surround. */
-export function AppShell({ children, headerAction }: AppShellProps) {
+/**
+ * Mobile-first centered column on the green surround. Booking screens use
+ * the default "wide" column: the phone layout with more room on desktop.
+ */
+export function AppShell({
+  children,
+  headerAction,
+  width = "wide",
+}: AppShellProps) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -17,13 +34,15 @@ export function AppShell({ children, headerAction }: AppShellProps) {
       >
         Skip to content
       </a>
-      <header className="mx-auto flex w-full max-w-md items-center justify-between px-4 pt-4">
+      <header
+        className={`mx-auto flex w-full items-center justify-between px-4 pt-4 lg:px-8 ${WIDTH[width]}`}
+      >
         <Wordmark />
         {headerAction}
       </header>
       <main
         id="main"
-        className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6"
+        className={`mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-6 lg:px-8 ${WIDTH[width]}`}
       >
         {children}
       </main>
@@ -32,9 +51,17 @@ export function AppShell({ children, headerAction }: AppShellProps) {
 }
 
 /** The blue court panel with white lines that holds a screen's content. */
-export function CourtPanel({ children }: { children: ReactNode }) {
+export function CourtPanel({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className="flex flex-col gap-6 rounded-court border-2 border-line bg-court p-5">
+    <section
+      className={`flex flex-col gap-6 rounded-court border-2 border-line bg-court p-5 ${className}`}
+    >
       {children}
     </section>
   );

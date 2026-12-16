@@ -14,16 +14,20 @@ export default function CodeMockup() {
         We sent a 6-digit code to the number ending in{" "}
         <span className="font-semibold tabular-nums">0142</span>.
       </p>
-      <CourtPanel>
+      <CourtPanel className="lg:max-w-md">
         <CodeField description="It expires in 10 minutes." />
       </CourtPanel>
       <Link
         href="/mockups/confirming"
-        className={buttonStyles({ size: "lg", fullWidth: true })}
+        className={buttonStyles({
+          size: "lg",
+          fullWidth: true,
+          className: "lg:w-auto lg:self-end",
+        })}
       >
         Verify and book
       </Link>
-      <div className="flex justify-between gap-4">
+      <div className="flex justify-between gap-4 lg:justify-start">
         <Link
           href="/mockups/book"
           className={buttonStyles({ variant: "ghost" })}

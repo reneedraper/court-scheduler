@@ -1,29 +1,139 @@
 import Link from "next/link";
-import { AppShell, ScreenTitle } from "@/components/ui/app-shell";
+import { AppShell } from "@/components/ui/app-shell";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { CourtLayout } from "@/components/ui/court-layout";
+
+const STEPS = [
+  {
+    title: "Pick a time",
+    body: "Choose tennis or pickleball, a day and a time. You see open courts at both clubs in one list.",
+  },
+  {
+    title: "Say who’s playing",
+    body: "Your name and mobile number. We text you a code to check it’s really you.",
+  },
+  {
+    title: "We book it",
+    body: "Deuce picks the best open court at Northside or Riverside and books it while you watch.",
+  },
+] as const;
+
+const STATS = [
+  ["2", "clubs"],
+  ["2", "sports"],
+  ["1", "list of times"],
+] as const;
 
 export default function Home() {
   return (
-    <AppShell>
-      <ScreenTitle>Book a court at Northside or Riverside</ScreenTitle>
-      <p className="text-pretty text-line/80">
-        The booking flow isn&rsquo;t wired up yet. For now, look around the
-        design.
-      </p>
-      <div className="flex flex-col gap-3">
+    <AppShell
+      width="full"
+      headerAction={
         <Link
-          href="/mockups"
-          className={buttonStyles({ size: "lg", fullWidth: true })}
+          href="/mockups/my-bookings"
+          className="min-h-11 content-center text-sm font-semibold underline-offset-4 hover:underline"
         >
-          See the mockups
+          My bookings
         </Link>
-        <Link
-          href="/design"
-          className={buttonStyles({ variant: "line", fullWidth: true })}
-        >
-          Design system
-        </Link>
-      </div>
+      }
+    >
+      <CourtLayout
+        left={
+          <div className="flex flex-col gap-6">
+            <p className="font-display text-sm font-bold tracking-widest text-ball uppercase">
+              Northside Racquet Club · Riverside Sports Center
+            </p>
+            <h1 className="font-display text-6xl leading-[0.9] font-black text-balance uppercase lg:text-8xl">
+              Two clubs. One court.
+            </h1>
+            <p className="max-w-prose text-lg text-pretty text-line/90">
+              Deuce finds an open tennis or pickleball court at either club and
+              books it for you. No more calling two front desks.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/mockups/times"
+                className={buttonStyles({ size: "lg" })}
+              >
+                Book a court
+              </Link>
+              <Link
+                href="/mockups/my-bookings"
+                className={buttonStyles({ variant: "line", size: "lg" })}
+              >
+                My bookings
+              </Link>
+            </div>
+            <dl className="mt-2 grid grid-cols-3 gap-4 border-t-2 border-line/40 pt-6">
+              {STATS.map(([value, label]) => (
+                <div key={label} className="flex flex-col-reverse">
+                  <dt className="text-sm text-line/80">{label}</dt>
+                  <dd className="font-display text-5xl font-black text-ball tabular-nums">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        }
+        right={
+          <div className="flex flex-col gap-8">
+            <section aria-labelledby="how" className="flex flex-col gap-5">
+              <h2
+                id="how"
+                className="font-display text-4xl font-extrabold uppercase"
+              >
+                How it works
+              </h2>
+              <ol className="flex flex-col gap-5">
+                {STEPS.map((step, index) => (
+                  <li key={step.title} className="flex gap-4">
+                    <span
+                      aria-hidden="true"
+                      className="grid size-10 shrink-0 place-items-center rounded-full bg-ball font-display text-xl font-black text-ink"
+                    >
+                      {index + 1}
+                    </span>
+                    <div>
+                      <h3 className="font-display text-2xl font-extrabold uppercase">
+                        {step.title}
+                      </h3>
+                      <p className="text-pretty text-line/80">{step.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <section
+              aria-labelledby="about"
+              className="flex flex-col gap-2 rounded-court border-2 border-line/60 p-5"
+            >
+              <h2
+                id="about"
+                className="font-display text-2xl font-extrabold uppercase"
+              >
+                About Deuce
+              </h2>
+              <p className="text-pretty text-line/80">
+                Started in 2026 by players who were tired of being put on hold
+                by two front desks. We think booking a court should take less
+                time than tying your shoes.
+              </p>
+            </section>
+          </div>
+        }
+      />
+      <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm text-line/80">
+        <p>Deuce is a demo. The company details on this page are made up.</p>
+        <p className="flex gap-4">
+          <Link href="/mockups" className="underline underline-offset-4">
+            Mockups
+          </Link>
+          <Link href="/design" className="underline underline-offset-4">
+            Design system
+          </Link>
+        </p>
+      </footer>
     </AppShell>
   );
 }
