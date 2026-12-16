@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Big_Shoulders, Figtree } from "next/font/google";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+
+import { VercelInsights } from "./_components/vercel-insights.client";
 import "./globals.css";
 
 const bigShoulders = Big_Shoulders({
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         {children}
-        <SpeedInsights />
+        <VercelInsights />
       </body>
     </html>
   );
