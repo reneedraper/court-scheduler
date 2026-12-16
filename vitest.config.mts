@@ -18,7 +18,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
-          include: ["src/**/*.test.ts"],
+          include: ["src/**/*.test.ts", "fake-clubs/**/*.test.ts"],
           exclude: ["src/**/*.db.test.ts"],
         },
       },
