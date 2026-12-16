@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, gt, inArray, lt, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, lt, ne, or, sql } from "drizzle-orm";
 import { Temporal } from "temporal-polyfill";
 
 import type { Sport } from "@/clubs/adapter";
@@ -263,6 +263,8 @@ export interface BookingView {
   activity: string;
   start: Temporal.Instant;
   end: Temporal.Instant;
+  /** The club's booking id, once it has one. */
+  externalId: string | null;
   /** The member number at that club, once known. */
   memberNumber: string | null;
   /** True when we created that membership for this booking. */
@@ -275,7 +277,44 @@ export async function loadBooking(
   bookingId: string,
   personId: string,
 ): Promise<BookingView | null> {
-  const [row] = await db
+  const [row] = await selectViews(db).where(
+    and(eq(bookings.id, bookingId), eq(bookings.personId, personId)),
+  );
+  return row ? toView(row) : null;
+}
+
+/**
+ * Every booking the person made through our app that got as far as the
+ * club, oldest first. Failed attempts are left out: nothing was booked.
+ */
+export async function listBookings(
+  db: Db,
+  personId: string,
+): Promise<BookingView[]> {
+  const rows = await selectViews(db)
+    .where(and(eq(bookings.personId, personId), ne(bookings.status, "failed")))
+    .orderBy(asc(bookings.startsAt));
+  return rows.map(toView);
+}
+
+/**
+ * Marks a confirmed booking cancelled, once the club has said so. False
+ * when it wasn't confirmed (already cancelled, say).
+ */
+export async function markCancelled(
+  db: Db,
+  bookingId: string,
+): Promise<boolean> {
+  const rows = await db
+    .update(bookings)
+    .set({ status: "cancelled" })
+    .where(and(eq(bookings.id, bookingId), eq(bookings.status, "confirmed")))
+    .returning({ id: bookings.id });
+  return rows.length === 1;
+}
+
+function selectViews(db: Db) {
+  return db
     .select({
       id: bookings.id,
       personId: bookings.personId,
@@ -289,6 +328,7 @@ export async function loadBooking(
       activity: bookings.activity,
       startsAt: bookings.startsAt,
       endsAt: bookings.endsAt,
+      externalId: bookings.externalId,
       createdAt: bookings.createdAt,
       memberNumber: clubMembers.externalId,
       memberCreatedByUs: clubMembers.createdByUs,
@@ -297,8 +337,12 @@ export async function loadBooking(
     .from(bookings)
     .innerJoin(clubs, eq(clubs.id, bookings.clubId))
     .leftJoin(clubMembers, eq(clubMembers.id, bookings.clubMemberId))
-    .where(and(eq(bookings.id, bookingId), eq(bookings.personId, personId)));
-  if (!row) return null;
+    .$dynamic();
+}
+
+type ViewRow = Awaited<ReturnType<typeof selectViews>>[number];
+
+function toView(row: ViewRow): BookingView {
   return {
     id: row.id,
     personId: row.personId,
@@ -312,6 +356,7 @@ export async function loadBooking(
     activity: row.activity,
     start: fromDate(row.startsAt),
     end: fromDate(row.endsAt),
+    externalId: row.externalId,
     memberNumber: row.memberNumber,
     // Created during this booking, not on an earlier one.
     membershipCreated:

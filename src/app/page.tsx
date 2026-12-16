@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/ui/app-shell";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { CourtLayout } from "@/components/ui/court-layout";
+import { HeaderLink } from "@/components/ui/header-link";
 
 const STEPS = [
   {
@@ -28,14 +29,7 @@ export default function Home() {
   return (
     <AppShell
       width="full"
-      headerAction={
-        <Link
-          href="/mockups/my-bookings"
-          className="min-h-11 content-center text-sm font-semibold underline-offset-4 hover:underline"
-        >
-          My bookings
-        </Link>
-      }
+      headerAction={<HeaderLink href="/my-bookings">My bookings</HeaderLink>}
     >
       <CourtLayout
         left={
@@ -57,7 +51,7 @@ export default function Home() {
                 Book a court
               </Link>
               <Link
-                href="/mockups/my-bookings"
+                href="/my-bookings"
                 className={buttonStyles({ variant: "line", size: "lg" })}
               >
                 My bookings

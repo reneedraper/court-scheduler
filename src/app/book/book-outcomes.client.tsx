@@ -40,9 +40,14 @@ export function BookedScreen({
           isNewMember={booking.isNewMember}
         />
       </div>
-      <Link href={timesHref} className={buttonStyles({ variant: "ghost" })}>
-        Book another time
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/my-bookings" className={buttonStyles({ variant: "line" })}>
+          My bookings
+        </Link>
+        <Link href={timesHref} className={buttonStyles({ variant: "ghost" })}>
+          Book another time
+        </Link>
+      </div>
     </>
   );
 }

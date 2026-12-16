@@ -57,12 +57,20 @@ export async function signInAction(
         error: verified.error,
       };
     }
-    redirect("/sign-in");
+    redirect(signedInPage(form));
   }
 
   const sent = await sendPhoneCode(phone);
   if (!sent.ok) return { step: "details", values, error: sent.error };
   return { step: "code", values, phone, devCode: sent.devCode };
+}
+
+/** Pages a sign-in may return to; anything else goes to /sign-in. */
+const RETURN_PAGES = new Set(["/my-bookings"]);
+
+function signedInPage(form: FormData): string {
+  const returnTo = String(form.get("returnTo") ?? "");
+  return RETURN_PAGES.has(returnTo) ? returnTo : "/sign-in";
 }
 
 /**

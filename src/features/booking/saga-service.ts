@@ -2,7 +2,12 @@ import "server-only";
 
 import { Temporal } from "temporal-polyfill";
 
-import type { BookResult, ClubAdapter, Sport } from "@/clubs/adapter";
+import type {
+  BookResult,
+  ClubAdapter,
+  ClubBooking,
+  Sport,
+} from "@/clubs/adapter";
 import { ClubError } from "@/clubs/errors";
 import type { ClubSummary } from "@/clubs/load";
 import type { Db } from "@/db/client";
@@ -398,6 +403,25 @@ export async function checkBooking(
     return stillPending;
   }
 
+  // "lost" means another check settled it first: report what it found.
+  await settlePending(db, booking, atClub);
+  const view = await loadBooking(db, booking.id, personId);
+  if (!view) return { kind: "not_found" };
+  return view.status === "confirmed"
+    ? { kind: "booked", booking: view }
+    : { kind: "not_booked" };
+}
+
+/**
+ * Settles a pending booking from the club's bookings on its date: booked
+ * when an unclaimed active booking matches its court and time, else
+ * failed. "lost" when the row was settled elsewhere first.
+ */
+export async function settlePending(
+  db: Db,
+  booking: BookingView,
+  atClub: readonly ClubBooking[],
+): Promise<"booked" | "not_booked" | "lost"> {
   for (const found of atClub) {
     if (
       found.status !== "active" ||
@@ -408,23 +432,23 @@ export async function checkBooking(
     ) {
       continue;
     }
-    if (!(await confirmBooking(db, booking.id, found.externalId))) {
-      return { kind: "not_booked" };
-    }
-    const view = await loadBooking(db, booking.id, personId);
-    return view ? { kind: "booked", booking: view } : stillPending;
+    return (await confirmBooking(db, booking.id, found.externalId))
+      ? "booked"
+      : "lost";
   }
-
   await failBooking(db, booking.id, "not_at_club");
-  return { kind: "not_booked" };
+  return "not_booked";
 }
 
-function clubName(clubs: readonly ClubSummary[], clubId: string): string {
+export function clubName(
+  clubs: readonly ClubSummary[],
+  clubId: string,
+): string {
   return clubs.find((c) => c.id === clubId)?.name ?? clubId;
 }
 
 /** For logs: club errors carry no personal data. */
-function describe(error: unknown): string {
+export function describe(error: unknown): string {
   if (error instanceof ClubError) return `${error.kind}: ${error.message}`;
   return error instanceof Error ? `${error.name}: ${error.message}` : "unknown";
 }

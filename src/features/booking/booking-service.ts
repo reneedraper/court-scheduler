@@ -7,6 +7,12 @@ import { db } from "@/db/client";
 import { createCircuitBreaker } from "@/features/availability/circuit-breaker-service";
 
 import {
+  cancelMyBooking,
+  syncMyBookings,
+  type CancelOutcome,
+  type MyBookings,
+} from "./my-bookings-service";
+import {
   checkBooking,
   runBookingSaga,
   type BookingOutcome,
@@ -15,7 +21,13 @@ import {
   type SagaDeps,
 } from "./saga-service";
 
-export type { BookingOutcome, BookingRequest, CheckOutcome };
+export type {
+  BookingOutcome,
+  BookingRequest,
+  CancelOutcome,
+  CheckOutcome,
+  MyBookings,
+};
 
 /** The app's wiring: every enabled club, the shared breaker, the real clock. */
 export async function requestBooking(
@@ -30,6 +42,19 @@ export async function checkBookingStatus(
   bookingId: string,
 ): Promise<CheckOutcome> {
   return checkBooking(await appDeps(), personId, bookingId);
+}
+
+/** The signed-in person's bookings, synced with the clubs. */
+export async function loadMyBookings(personId: string): Promise<MyBookings> {
+  return syncMyBookings(await appDeps(), personId);
+}
+
+/** Cancels one of the signed-in person's bookings at the club. */
+export async function cancelBooking(
+  personId: string,
+  bookingId: string,
+): Promise<CancelOutcome> {
+  return cancelMyBooking(await appDeps(), personId, bookingId);
 }
 
 async function appDeps(): Promise<SagaDeps> {

@@ -6,6 +6,7 @@ import { Temporal } from "temporal-polyfill";
 import { loadClubSummaries } from "@/clubs/load";
 import { AppShell, CourtPanel, ScreenTitle } from "@/components/ui/app-shell";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { HeaderLink } from "@/components/ui/header-link";
 import { RallyLoader } from "@/components/ui/rally-loader";
 import { SPORT_LABEL } from "@/components/ui/sport";
 import { timesHref } from "@/features/availability/time-list-links";
@@ -21,7 +22,9 @@ export const metadata: Metadata = { title: "Book · Deuce" };
 
 export default function BookPage({ searchParams }: PageProps<"/book">) {
   return (
-    <AppShell>
+    <AppShell
+      headerAction={<HeaderLink href="/my-bookings">My bookings</HeaderLink>}
+    >
       <Suspense
         fallback={
           <CourtPanel className="items-center py-10">

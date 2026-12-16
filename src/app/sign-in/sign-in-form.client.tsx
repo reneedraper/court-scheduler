@@ -15,12 +15,19 @@ import {
 
 const START: SignInState = { step: "details" };
 
-export function SignInForm() {
+/**
+ * `returnTo` is where a successful sign-in goes (only pages the action
+ * allows); by default the sign-in page, which says who's signed in.
+ */
+export function SignInForm({ returnTo }: { returnTo?: string } = {}) {
   const [state, formAction, pending] = useActionState(signInAction, START);
 
   if (state.step === "details") {
     return (
       <form action={formAction} className="flex flex-col gap-6">
+        {returnTo ? (
+          <input type="hidden" name="returnTo" value={returnTo} />
+        ) : null}
         {state.error ? <Banner tone="out" title={state.error} /> : null}
         <CourtPanel>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -66,6 +73,9 @@ export function SignInForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-6">
+      {returnTo ? (
+        <input type="hidden" name="returnTo" value={returnTo} />
+      ) : null}
       <input type="hidden" name="firstName" value={state.values.firstName} />
       <input type="hidden" name="lastName" value={state.values.lastName} />
       <input type="hidden" name="phone" value={state.values.phone} />
