@@ -1,24 +1,36 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+## Getting started
 
-First, run the development server:
+Needs Node 24 and Docker.
 
 ```bash
+npm install
+cp .env.example .env.local   # club API key; see the comments
+npm run db:start             # Supabase local stack: database and sign-in
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). `npm run dev` uses the
+local stack, with its settings in the committed `.env.development`. Sign-in
+codes appear on screen instead of being texted (the dev panel), so you can
+sign in as any US number.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+A production build doesn't read `.env.development`, so give it the local
+database the way CI does:
+`DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:55322/postgres npm run build`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Staging: the hosted project, from your machine
+
+```bash
+cp .env.staging.example .env.staging.local   # hosted URLs and keys
+npm run dev:staging
+```
+
+This runs the same dev server against the hosted Supabase project, the one
+production uses. **The data is real**: bookings and sign-ins here are real.
+`npm run db:push` and `npm run club:upsert -- --target remote` read their
+hosted settings from `.env.staging.local` too, and nowhere else.
 
 ## Learn More
 

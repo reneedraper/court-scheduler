@@ -8,15 +8,20 @@
 //
 // The API key comes from the environment (CLUB_API_KEY by default, or the
 // variable --api-key-env names), never the command line, so it stays out
-// of shell history. CLUB_KEY_ENCRYPTION_KEY encrypts it. Both are read
-// from .env.local. --target is required: local is the Supabase local
-// stack; remote is DATABASE_URL (the hosted database).
+// of shell history; it's read from .env.local. --target is required:
+//   local:  the Supabase local stack, with CLUB_KEY_ENCRYPTION_KEY from
+//           .env.local.
+//   remote: the hosted database, with DATABASE_URL and
+//           CLUB_KEY_ENCRYPTION_KEY from .env.staging.local only, so a
+//           hosted row is always encrypted with the key Vercel has.
 import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
 
 import postgres from "postgres";
 
 import { encryptApiKey, parseEncryptionKey } from "../src/clubs/key-crypto.ts";
+
+import { readStagingEnv } from "./staging-env.mjs";
 
 const LOCAL_DB = "postgresql://postgres:postgres@127.0.0.1:55322/postgres";
 /** Must match the factories in src/clubs/registry.ts. */
@@ -66,8 +71,15 @@ try {
 
 const apiKey = process.env[values["api-key-env"]];
 if (!apiKey) fail(`${values["api-key-env"]} is not set`);
-const encryptionKeyText = process.env.CLUB_KEY_ENCRYPTION_KEY;
-if (!encryptionKeyText) fail("CLUB_KEY_ENCRYPTION_KEY is not set");
+const staging =
+  target === "remote"
+    ? readStagingEnv(["DATABASE_URL", "CLUB_KEY_ENCRYPTION_KEY"])
+    : undefined;
+const encryptionKeyText = staging
+  ? staging.CLUB_KEY_ENCRYPTION_KEY
+  : process.env.CLUB_KEY_ENCRYPTION_KEY;
+if (!encryptionKeyText)
+  fail("CLUB_KEY_ENCRYPTION_KEY is not set in .env.local");
 
 let encryptionKey: Buffer;
 try {
@@ -76,8 +88,8 @@ try {
   fail((error as Error).message);
 }
 
-const url = target === "local" ? LOCAL_DB : process.env.DATABASE_URL;
-if (!url) fail("DATABASE_URL is not set");
+const url = staging ? staging.DATABASE_URL : LOCAL_DB;
+if (!url) fail("DATABASE_URL is not set in .env.staging.local");
 
 const sql = postgres(url, { prepare: false, max: 1, onnotice: () => {} });
 try {

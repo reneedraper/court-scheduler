@@ -1,11 +1,15 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 
 import { defineConfig } from "drizzle-kit";
 
 // drizzle-kit only generates SQL; the Supabase CLI applies it.
 // Generating doesn't touch a database, so the URL is only needed for
-// drizzle-kit's studio and check commands.
-if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+// drizzle-kit's studio and check commands: the hosted one, from
+// .env.staging.local.
+const staging = existsSync(".env.staging.local")
+  ? parseEnv(readFileSync(".env.staging.local", "utf8"))
+  : {};
 
 export default defineConfig({
   dialect: "postgresql",
@@ -13,5 +17,5 @@ export default defineConfig({
   out: "./supabase/migrations",
   casing: "snake_case",
   migrations: { prefix: "supabase" },
-  dbCredentials: { url: process.env.DATABASE_MIGRATION_URL ?? "" },
+  dbCredentials: { url: staging.DATABASE_MIGRATION_URL ?? "" },
 });
