@@ -211,28 +211,29 @@ export function NotBookedScreen({
   );
 }
 
-const BLOCKED: Record<
-  Guardrail["kind"],
-  { title: string; message: string; toBookings: boolean }
-> = {
+/** Copy per guardrail; the limit's title names the limit itself. */
+const BLOCKED = {
   same: {
-    title: "You’ve got this one",
+    title: () => "You’ve got this one",
     message: "You already have a booking at this time.",
     toBookings: true,
   },
   overlap: {
-    title: "You’re already booked then",
+    title: () => "You’re already booked then",
     message:
       "You have another booking at an overlapping time. Cancel it in My bookings, or pick another time.",
     toBookings: false,
   },
   limit: {
-    title: "You have 3 bookings coming up",
+    title: (max: number) => `You have ${max} bookings coming up`,
     message:
       "That’s the most at once. Book again once one has been played or cancelled.",
     toBookings: false,
   },
-};
+} satisfies Record<
+  Guardrail["kind"],
+  { title: (max: number) => string; message: string; toBookings: boolean }
+>;
 
 /** Signed in, and a guardrail stops this time: say so before confirming. */
 export function BlockedScreen({
@@ -243,9 +244,7 @@ export function BlockedScreen({
   return (
     <>
       <ScreenTitle>
-        {guardrail.kind === "limit"
-          ? `You have ${guardrail.max} bookings coming up`
-          : title}
+        {title(guardrail.kind === "limit" ? guardrail.max : 0)}
       </ScreenTitle>
       <p className="text-lg text-pretty">{message}</p>
       <div className="flex flex-wrap gap-3">

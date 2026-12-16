@@ -2,6 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 
 import { Button } from "@/components/ui/button.client";
 
@@ -22,9 +23,17 @@ export function SignOutButton({ children }: { children: ReactNode }) {
         name="returnTo"
         value={search ? `${pathname}?${search}` : pathname}
       />
-      <Button type="submit" variant="ghost">
-        {children}
-      </Button>
+      <Submit>{children}</Submit>
     </form>
+  );
+}
+
+/** Its own component: useFormStatus reads the form it sits inside. */
+function Submit({ children }: { children: ReactNode }) {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" variant="ghost" isPending={pending}>
+      {pending ? "Signing out…" : children}
+    </Button>
   );
 }

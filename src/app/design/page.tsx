@@ -6,12 +6,7 @@ import { BookingCard } from "@/components/ui/booking-card";
 import { Button } from "@/components/ui/button.client";
 import { CodeField } from "@/components/ui/code-field.client";
 import { DayPicker } from "@/components/ui/day-picker.client";
-import {
-  FilterSelect,
-  LabelledFilterSelect,
-} from "@/components/ui/filter-select.client";
 import { HeaderLink } from "@/components/ui/header-link";
-import { LengthPicker } from "@/components/ui/length-picker.client";
 import { RallyLoader } from "@/components/ui/rally-loader";
 import { SportPicker } from "@/components/ui/sport-picker.client";
 import { PhoneField } from "@/components/ui/phone-field.client";
@@ -20,6 +15,7 @@ import { TimeSlotPicker } from "@/components/ui/time-slot-picker.client";
 import { Wordmark } from "@/components/ui/wordmark";
 import { CancelBookingDemo } from "../mockups/_components/cancel-booking.client";
 import { DAYS, TIME_GROUPS } from "../mockups/_data";
+import { FilterDemos } from "./filter-demos.client";
 
 export const metadata = { title: "Design system · Deuce" };
 
@@ -67,14 +63,6 @@ const COLORS = [
     swatch: "bg-out",
   },
 ] as const;
-
-/** The time list's time-of-day choices, with counts; 0 is booked up. */
-const TIME_OF_DAY = [
-  { id: "any", label: "Any time" },
-  { id: "morning", label: "Morning", count: 8 },
-  { id: "afternoon", label: "Afternoon", count: 12 },
-  { id: "evening", label: "Evening", count: 0 },
-];
 
 export default function DesignPage() {
   return (
@@ -168,42 +156,7 @@ export default function DesignPage() {
       <Section title="Pickers">
         <div className="flex flex-col gap-6">
           <SportPicker />
-          <LengthPicker lengths={[45, 90]} value={45} />
-          <LabelledFilterSelect
-            label="Time of day"
-            value="any"
-            options={TIME_OF_DAY}
-          />
-          <div className="flex flex-col gap-2">
-            <p className="text-sm text-pretty text-line/80">
-              Phones: sport, length and time of day as one row of dropdowns.
-              Dropdowns use the court radius and an arrow; choices stay round
-              pills.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <FilterSelect
-                label="Sport"
-                value="pickleball"
-                options={[
-                  { id: "tennis", label: "Tennis" },
-                  { id: "pickleball", label: "Pickleball" },
-                ]}
-              />
-              <FilterSelect
-                label="Length"
-                value="45"
-                options={[
-                  { id: "45", label: "45 min" },
-                  { id: "90", label: "90 min" },
-                ]}
-              />
-              <FilterSelect
-                label="Time of day"
-                value="any"
-                options={TIME_OF_DAY}
-              />
-            </div>
-          </div>
+          <FilterDemos />
           <DayPicker days={DAYS} defaultValue="2026-12-17" />
           <div className="rounded-court border-2 border-line bg-court p-5">
             <TimeSlotPicker groups={TIME_GROUPS} defaultValue="0900-90" />

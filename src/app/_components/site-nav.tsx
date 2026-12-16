@@ -19,7 +19,18 @@ export function SiteNav({ page }: { page?: "my-bookings" | "sign-in" }) {
         <HeaderLink href="/my-bookings">My bookings</HeaderLink>
       )}
       {page === "sign-in" ? null : (
-        <Suspense fallback={null}>
+        // Holds a Sign in's width, so My bookings doesn't jump left when
+        // the account part arrives (the nav is right-aligned).
+        <Suspense
+          fallback={
+            <span
+              aria-hidden="true"
+              className="invisible text-sm font-semibold"
+            >
+              Sign in
+            </span>
+          }
+        >
           <Account />
         </Suspense>
       )}
@@ -33,7 +44,10 @@ async function Account() {
   return (
     <div className="flex items-center gap-x-1">
       {/* No room on phones; screen readers still hear who's signed in. */}
-      <span className="sr-only text-sm sm:not-sr-only" translate="no">
+      <span
+        className="sr-only text-sm sm:not-sr-only sm:max-w-40 sm:truncate"
+        translate="no"
+      >
         {person.firstName} {person.lastName.charAt(0)}.
       </span>
       <SignOutButton>Sign out</SignOutButton>
