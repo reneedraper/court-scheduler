@@ -4,9 +4,9 @@ import { Suspense, type ReactNode } from "react";
 import { Temporal } from "temporal-polyfill";
 
 import { loadClubSummaries } from "@/clubs/load";
+import { SiteNav } from "@/app/_components/site-nav";
 import { AppShell, CourtPanel, ScreenTitle } from "@/components/ui/app-shell";
 import { buttonStyles } from "@/components/ui/button-styles";
-import { HeaderLink } from "@/components/ui/header-link";
 import { RallyLoader } from "@/components/ui/rally-loader";
 import { SPORT_LABEL } from "@/components/ui/sport";
 import { timesHref } from "@/features/availability/time-list-links";
@@ -22,9 +22,7 @@ export const metadata: Metadata = { title: "Book · Deuce" };
 
 export default function BookPage({ searchParams }: PageProps<"/book">) {
   return (
-    <AppShell
-      headerAction={<HeaderLink href="/my-bookings">My bookings</HeaderLink>}
-    >
+    <AppShell headerAction={<SiteNav />}>
       <Suspense
         fallback={
           <CourtPanel className="items-center py-10">

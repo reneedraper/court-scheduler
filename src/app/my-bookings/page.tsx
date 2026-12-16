@@ -3,17 +3,18 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Temporal } from "temporal-polyfill";
 
+import { SiteNav } from "@/app/_components/site-nav";
 import { AppShell, CourtPanel, ScreenTitle } from "@/components/ui/app-shell";
 import type { BookingStatus as BadgeStatus } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
 import { BookingCard } from "@/components/ui/booking-card";
 import { buttonStyles } from "@/components/ui/button-styles";
-import { HeaderLink } from "@/components/ui/header-link";
 import { RallyLoader } from "@/components/ui/rally-loader";
 import { longDate, timeRangeLabel } from "@/features/availability/time-list";
 import { loadMyBookings } from "@/features/booking/booking-service";
 import type { BookingView } from "@/features/booking/ledger-service";
 import { getCurrentPerson } from "@/features/identity/current-person";
+import { SignOutButton } from "@/features/identity/sign-out-button.client";
 
 import { SignInForm } from "../sign-in/sign-in-form.client";
 import { CancelBooking } from "./cancel-booking.client";
@@ -24,9 +25,7 @@ export default function MyBookingsPage({
   searchParams,
 }: PageProps<"/my-bookings">) {
   return (
-    <AppShell
-      headerAction={<HeaderLink href="/times">Book a court</HeaderLink>}
-    >
+    <AppShell headerAction={<SiteNav page="my-bookings" />}>
       <ScreenTitle>My bookings</ScreenTitle>
       <Suspense
         fallback={
@@ -69,6 +68,16 @@ async function MyBookings({
 
   return (
     <>
+      <div className="flex flex-wrap items-center gap-x-2">
+        <p className="text-pretty">
+          Bookings for{" "}
+          <span className="font-semibold" translate="no">
+            {person.firstName} {person.lastName}
+          </span>
+          .
+        </p>
+        <SignOutButton>Not you? Sign out</SignOutButton>
+      </div>
       {params.cancelled === "1" ? (
         <Banner title="Booking cancelled">
           The club confirmed it. It&rsquo;s under past and cancelled.

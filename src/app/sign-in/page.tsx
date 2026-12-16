@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { SiteNav } from "@/app/_components/site-nav";
 import { AppShell, CourtPanel, ScreenTitle } from "@/components/ui/app-shell";
 import { Button } from "@/components/ui/button.client";
 import { getCurrentPerson } from "@/features/identity/current-person";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Sign in · Deuce" };
 
 export default function SignInPage() {
   return (
-    <AppShell>
+    <AppShell headerAction={<SiteNav page="sign-in" />}>
       <ScreenTitle>Sign in</ScreenTitle>
       <Suspense fallback={<p>Checking whether you’re signed in…</p>}>
         <SignInOrSignedIn />

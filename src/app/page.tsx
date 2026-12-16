@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { SiteNav } from "@/app/_components/site-nav";
 import { AppShell } from "@/components/ui/app-shell";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { CourtLayout } from "@/components/ui/court-layout";
-import { HeaderLink } from "@/components/ui/header-link";
 
 const STEPS = [
   {
@@ -27,10 +27,7 @@ const STATS = [
 
 export default function Home() {
   return (
-    <AppShell
-      width="full"
-      headerAction={<HeaderLink href="/my-bookings">My bookings</HeaderLink>}
-    >
+    <AppShell width="full" headerAction={<SiteNav />}>
       <CourtLayout
         left={
           <div className="flex flex-col gap-6">

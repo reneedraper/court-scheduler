@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 
+import { signedOutPage } from "./return-path";
 import {
   checkDetails,
   detailsFromForm,
@@ -75,12 +76,12 @@ function signedInPage(form: FormData): string {
 
 /**
  * Signs this device out. Other devices on the same phone stay signed in.
- * Goes back to a booking page when the form's `returnTo` names one (only
- * /book links, so it can't send anyone to another site), else to sign-in.
+ * Goes back to the page in the form's `returnTo` when it's one of ours
+ * (a same-site path on the list, so it can't send anyone to another
+ * site), else to sign-in.
  */
 export async function signOutAction(form?: FormData): Promise<void> {
   const supabase = await supabaseServerClient();
   await supabase.auth.signOut({ scope: "local" });
-  const returnTo = String(form?.get("returnTo") ?? "");
-  redirect(returnTo.startsWith("/book?") ? returnTo : "/sign-in");
+  redirect(signedOutPage(String(form?.get("returnTo") ?? "")));
 }

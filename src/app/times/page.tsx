@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { Temporal } from "temporal-polyfill";
 
 import { loadClubSummaries } from "@/clubs/load";
+import { SiteNav } from "@/app/_components/site-nav";
 import { AppShell, CourtPanel, ScreenTitle } from "@/components/ui/app-shell";
 import { Banner } from "@/components/ui/banner";
-import { HeaderLink } from "@/components/ui/header-link";
 import { RallyLoader } from "@/components/ui/rally-loader";
 import { SPORT_LABEL } from "@/components/ui/sport";
 import { getOpenTimes } from "@/features/availability/availability-service";
@@ -22,10 +22,7 @@ export const metadata: Metadata = { title: "Book a court · Deuce" };
 export default function TimesPage({ searchParams }: PageProps<"/times">) {
   return (
     // Full width: filters and "Your booking" beside the times on desktop.
-    <AppShell
-      width="full"
-      headerAction={<HeaderLink href="/my-bookings">My bookings</HeaderLink>}
-    >
+    <AppShell width="full" headerAction={<SiteNav />}>
       <ScreenTitle>Book a court</ScreenTitle>
       <Suspense
         fallback={
