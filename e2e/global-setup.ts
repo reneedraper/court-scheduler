@@ -1,7 +1,8 @@
 // Fails fast with a clear message when the local Supabase stack is down,
 // instead of every sign-in test timing out one by one. Then points the
-// local clubs table at the fake clubs, so the time list has times.
-import { seedLocalClubs } from "../scripts/local-clubs";
+// local clubs table at the fake clubs, so the time list has times, and
+// starts the fake clubs' courts and our bookings at them from scratch.
+import { resetLocalBookings, seedLocalClubs } from "../scripts/local-clubs";
 
 const SUPABASE_URL = "http://127.0.0.1:55321";
 
@@ -17,4 +18,5 @@ export default async function globalSetup() {
   }
 
   await seedLocalClubs();
+  await resetLocalBookings();
 }

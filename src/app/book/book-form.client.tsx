@@ -7,6 +7,7 @@ import { CourtPanel, ScreenTitle } from "@/components/ui/app-shell";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button.client";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { RallyLoader } from "@/components/ui/rally-loader";
 import { PhoneField } from "@/components/ui/phone-field.client";
 import { TextField } from "@/components/ui/text-field.client";
 import type { Sport } from "@/components/ui/sport";
@@ -14,6 +15,13 @@ import { bookAction, type BookState } from "@/features/booking/book-actions";
 import { bookHref } from "@/features/availability/time-list-links";
 import { CodeStep } from "@/features/identity/code-step.client";
 import { signOutAction } from "@/features/identity/sign-in-actions";
+
+import {
+  BookedScreen,
+  ConfirmingScreen,
+  NotBookedScreen,
+  PendingScreen,
+} from "./book-outcomes.client";
 
 type BookFormProps = {
   /** The time being booked, as the time list's link gave it. */
@@ -51,22 +59,42 @@ export function BookForm({
   );
   const summaryLine = <p className="font-semibold">{summary}</p>;
 
-  if (state.step === "unavailable" || state.step === "not-built") {
+  if (state.step === "booked") {
+    return <BookedScreen state={state} timesHref={timesHref} />;
+  }
+  if (state.step === "confirming") {
+    return (
+      <ConfirmingScreen
+        state={state}
+        sport={slot.sport}
+        formAction={formAction}
+      />
+    );
+  }
+  if (state.step === "pending") {
+    return (
+      <PendingScreen
+        state={state}
+        formAction={formAction}
+        isPending={pending}
+        timesHref={timesHref}
+      />
+    );
+  }
+  if (state.step === "not-booked") {
+    return (
+      <NotBookedScreen state={state} sport={slot.sport} timesHref={timesHref} />
+    );
+  }
+
+  if (state.step === "unavailable") {
     return (
       <>
-        <ScreenTitle>Not booked yet</ScreenTitle>
+        <ScreenTitle>Not booked</ScreenTitle>
         {summaryLine}
-        {state.step === "not-built" ? (
-          // STUB: replaced by the booked screen when booking is built.
-          <Banner tone="out" title="Booking isn’t switched on yet">
-            You&rsquo;re signed in as {state.signedInAs}, but booking at the
-            clubs isn&rsquo;t built yet, so nothing was booked.
-          </Banner>
-        ) : (
-          <Banner tone="out" title="That time can’t be booked now">
-            It may have started already. Pick another time.
-          </Banner>
-        )}
+        <Banner tone="out" title="That time can’t be booked now">
+          It may have started already. Pick another time.
+        </Banner>
         <Link
           href={timesHref}
           className={buttonStyles({ className: "self-start" })}
@@ -86,9 +114,15 @@ export function BookForm({
           {slotInputs}
           {state.error ? <Banner tone="out" title={state.error} /> : null}
           <CourtPanel>
-            <p className="text-lg text-pretty">
-              Booking as <span className="font-semibold">{signedInAs}</span>.
-            </p>
+            {pending ? (
+              <div className="py-6">
+                <RallyLoader sport={slot.sport} label="Booking your court…" />
+              </div>
+            ) : (
+              <p className="text-lg text-pretty">
+                Booking as <span className="font-semibold">{signedInAs}</span>.
+              </p>
+            )}
           </CourtPanel>
           <Button
             type="submit"

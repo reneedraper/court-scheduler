@@ -78,3 +78,34 @@ export async function seedLocalClubs(): Promise<void> {
     await sql.end();
   }
 }
+
+/**
+ * Playwright only: puts the fake clubs back to their seed data and clears
+ * what our local database remembers about bookings and members made at
+ * them, so every run starts from the same courts. Bookings left from an
+ * earlier run would otherwise hold courts the reset fakes call free, and
+ * members we created would point at records the fakes no longer have.
+ * Local stack only, like the seed above.
+ */
+export async function resetLocalBookings(): Promise<void> {
+  await Promise.all(
+    FAKE_CLUBS.map((club) =>
+      fetch(new URL("/__fake/reset", club.baseUrl), { method: "POST" }),
+    ),
+  );
+  const ids = FAKE_CLUBS.map((club) => club.id);
+  const sql = postgres(LOCAL_DB, {
+    prepare: false,
+    max: 1,
+    onnotice: () => {},
+  });
+  try {
+    await sql.begin(async (tx) => {
+      await tx`delete from public.bookings where club_id in ${tx(ids)}`;
+      await tx`delete from public.club_members where club_id in ${tx(ids)} and created_by_us`;
+      await tx`update public.clubs set member_sync_cursor = null where id in ${tx(ids)}`;
+    });
+  } finally {
+    await sql.end();
+  }
+}

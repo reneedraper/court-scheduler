@@ -1,36 +1,47 @@
 import "server-only";
 
-import type { Temporal } from "temporal-polyfill";
+import { Temporal } from "temporal-polyfill";
 
-import type { Sport } from "@/clubs/adapter";
+import { loadClubAdapters, loadClubSummaries } from "@/clubs/load";
+import { db } from "@/db/client";
+import { createCircuitBreaker } from "@/features/availability/circuit-breaker-service";
 
-export interface BookingRequest {
-  /** Our person, signed in with a verified phone. */
-  personId: string;
-  sport: Sport;
-  start: Temporal.Instant;
-  end: Temporal.Instant;
-  /** A member number they typed (either club), to match them by. */
-  memberId?: string;
-}
+import {
+  checkBooking,
+  runBookingSaga,
+  type BookingOutcome,
+  type BookingRequest,
+  type CheckOutcome,
+  type SagaDeps,
+} from "./saga-service";
 
-export type BookingOutcome =
-  /** STUB: booking isn't built yet, so nothing was booked anywhere. */
-  { kind: "not_built" };
+export type { BookingOutcome, BookingRequest, CheckOutcome };
 
-/**
- * STUB, NOT BUILT YET: books nothing and calls no club.
- *
- * Still to come here (decisions.md): re-check the time live, match the
- * person to club members (member id, phone, name, birth date), choose the
- * club and court, then hold → book at the club → confirm, falling back to
- * other candidates when one is taken, and "Confirming with <club>…" when
- * the outcome is unknown. Until then the /book page says plainly that
- * nothing was booked.
- */
+/** The app's wiring: every enabled club, the shared breaker, the real clock. */
 export async function requestBooking(
   request: BookingRequest,
 ): Promise<BookingOutcome> {
-  void request;
-  return { kind: "not_built" };
+  return runBookingSaga(await appDeps(), request);
+}
+
+/** Settles a pending booking for the signed-in person. */
+export async function checkBookingStatus(
+  personId: string,
+  bookingId: string,
+): Promise<CheckOutcome> {
+  return checkBooking(await appDeps(), personId, bookingId);
+}
+
+async function appDeps(): Promise<SagaDeps> {
+  const [adapters, clubs] = await Promise.all([
+    loadClubAdapters(),
+    loadClubSummaries(),
+  ]);
+  return {
+    db,
+    adapters,
+    clubs,
+    breaker: createCircuitBreaker(db),
+    now: () => Temporal.Now.instant(),
+  };
 }

@@ -175,6 +175,8 @@ export const bookings = pgTable(
     clubMemberId: uuid().references(() => clubMembers.id),
     /** The club's own court id: Northside "A-T1", Riverside "3". */
     courtId: text().notNull(),
+    /** As the club named it when we booked, e.g. "Tennis Court 1". */
+    courtName: text().notNull(),
     sport: sport().notNull(),
     /** Northside reservation type id or Riverside activity code. */
     activity: text().notNull(),

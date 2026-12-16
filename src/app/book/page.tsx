@@ -77,6 +77,8 @@ async function Book({
   const day = query.start.toZonedDateTimeISO(timeZone).toPlainDate();
   return (
     <BookForm
+      // A new time (picked from the nearest times) starts a fresh form.
+      key={`${query.sport}|${query.start}|${query.end}`}
       slot={{
         sport: query.sport,
         start: query.start.toString(),
