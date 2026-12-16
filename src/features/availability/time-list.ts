@@ -86,6 +86,20 @@ export function longDate(date: Temporal.PlainDate): string {
   });
 }
 
+/** 9:00–10:30 AM, in the club's time zone. */
+export function timeRangeLabel(
+  start: Temporal.Instant,
+  end: Temporal.Instant,
+  timeZone: string,
+): string {
+  const range = new Intl.DateTimeFormat(LOCALE, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone,
+  });
+  return tidyTime(range.formatRange(toDate(start), toDate(end)));
+}
+
 export interface TimeChoice {
   /** Stable across renders: the start and end instants. */
   id: string;

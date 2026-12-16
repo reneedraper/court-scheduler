@@ -5,9 +5,9 @@ import { useActionState } from "react";
 import { CourtPanel } from "@/components/ui/app-shell";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button.client";
-import { CodeField } from "@/components/ui/code-field.client";
 import { PhoneField } from "@/components/ui/phone-field.client";
 import { TextField } from "@/components/ui/text-field.client";
+import { CodeStep } from "@/features/identity/code-step.client";
 import {
   signInAction,
   type SignInState,
@@ -69,64 +69,14 @@ export function SignInForm() {
       <input type="hidden" name="firstName" value={state.values.firstName} />
       <input type="hidden" name="lastName" value={state.values.lastName} />
       <input type="hidden" name="phone" value={state.values.phone} />
-      <p className="text-pretty">
-        We sent a 6-digit code to the number ending in{" "}
-        <span className="font-semibold tabular-nums">
-          {state.phone.slice(-4)}
-        </span>
-        .
-      </p>
-      {state.devCode ? (
-        <Banner title="Demo mode: no texts">
-          Your code is{" "}
-          <span className="font-display text-lg font-extrabold tracking-widest tabular-nums">
-            {state.devCode}
-          </span>
-          . Only this browser sees it.
-        </Banner>
-      ) : null}
-      <CourtPanel className="md:max-w-md">
-        <CodeField
-          // The step's only input: the button that moved us here is gone.
-          autoFocus
-          description="It expires in 5 minutes."
-          isInvalid={state.error ? true : undefined}
-          errorMessage={state.error}
-        />
-      </CourtPanel>
-      <Button
-        type="submit"
-        name="intent"
-        value="verify"
-        size="lg"
-        fullWidth
-        isPending={pending}
-        className="md:w-auto md:self-end"
-      >
-        {pending ? "Checking…" : "Sign in"}
-      </Button>
-      <div className="flex justify-between gap-4 md:justify-start">
-        <Button
-          type="submit"
-          name="intent"
-          value="change"
-          variant="ghost"
-          formNoValidate
-          isDisabled={pending}
-        >
-          Change number
-        </Button>
-        <Button
-          type="submit"
-          name="intent"
-          value="resend"
-          variant="ghost"
-          formNoValidate
-          isDisabled={pending}
-        >
-          Send a new code
-        </Button>
-      </div>
+      <CodeStep
+        last4={state.phone.slice(-4)}
+        devCode={state.devCode}
+        error={state.error}
+        pending={pending}
+        submitLabel="Sign in"
+        pendingLabel="Checking…"
+      />
     </form>
   );
 }
