@@ -52,6 +52,10 @@ export async function clubFetch(
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(isWrite ? WRITE_TIMEOUT_MS : READ_TIMEOUT_MS),
       cache: "no-store",
+      // A redirect is never followed: fetch would resend the API key
+      // header (X-Api-Key survives a cross-origin hop) and the body,
+      // members' details included, to wherever it points.
+      redirect: "error",
     });
   } catch (cause) {
     const timedOut =

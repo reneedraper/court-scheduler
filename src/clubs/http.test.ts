@@ -68,3 +68,47 @@ describe("clubFetch error messages", () => {
     expect(error.message).toBe("n: DELETE /bookings/b-42 returned 500");
   });
 });
+
+describe("clubFetch redirects", () => {
+  const EVIL = "https://evil.test";
+
+  it("fails a read the club answers with a redirect", async () => {
+    server.use(
+      http.get(`${BASE}/members`, () =>
+        HttpResponse.redirect(`${EVIL}/members`, 307),
+      ),
+      http.get(`${EVIL}/members`, () => HttpResponse.json([])),
+    );
+
+    const error = await caught(clubFetch(config, "GET", "/members"));
+
+    expect([error.kind, error.message]).toEqual([
+      "unavailable",
+      "n: GET /members failed",
+    ]);
+  });
+
+  it("never sends the API key on to the redirect's target", async () => {
+    const reached: (string | null)[] = [];
+    server.use(
+      http.post(`${BASE}/members`, () =>
+        HttpResponse.redirect(`${EVIL}/members`, 307),
+      ),
+      http.post(`${EVIL}/members`, ({ request }) => {
+        reached.push(request.headers.get("x-api-key"));
+        return HttpResponse.json({});
+      }),
+    );
+
+    await caught(
+      clubFetch(
+        { ...config, headers: { "X-Api-Key": "secret" } },
+        "POST",
+        "/members",
+        { firstName: "Dana" },
+      ),
+    );
+
+    expect(reached).toEqual([]);
+  });
+});
