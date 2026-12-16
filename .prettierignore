@@ -3,3 +3,6 @@ node_modules
 package-lock.json
 next-env.d.ts
 tsconfig.tsbuildinfo
+
+# Supabase CLI link state (git-ignored)
+supabase/.temp
