@@ -19,7 +19,7 @@ Status: **Decided**, **Proposed** (waiting for approval) or **Open**.
 | No buffer between bookings                                                                                       | Decided | Seen in live data                                                                       |
 | Booked screen: club and court, sport, local time, member number                                                  | Decided | The brief requires showing the club                                                     |
 | Optional sign-in: people can sign in, or just book with a code; sessions end 1 hour after sign-in, active or not | Decided | Returning members get one-tap booking; a short session limits a shared or stolen device |
-| Always say "we sent a code" and look nothing up until verified                                                   | Open    | Avoids revealing who is a member                                                        |
+| Always say "we sent a code" and look nothing up until verified                                                   | Decided | Nobody can find out who is a member by trying names and phones                          |
 | First screen and time list layout                                                                                | Open    | Leaning: compact grid grouped Morning / Afternoon / Evening                             |
 
 ## Architecture
