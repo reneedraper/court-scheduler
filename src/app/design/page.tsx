@@ -64,7 +64,7 @@ const COLORS = [
 
 export default function DesignPage() {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-12 px-4 py-8">
+    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-12 px-4 py-8">
       <header className="flex flex-col gap-3">
         <Wordmark />
         <h1 className="font-display text-6xl leading-none font-black text-balance uppercase">
@@ -204,7 +204,7 @@ export default function DesignPage() {
           <CancelBookingDemo summary="Riverside, Court 3, Wednesday 9:00 AM" />
         </BookingCard>
       </Section>
-    </div>
+    </main>
   );
 }
 
