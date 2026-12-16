@@ -21,10 +21,16 @@ type StepOf<S extends BookState["step"]> = Extract<BookState, { step: S }>;
 /** Where "Book another time" goes: the time list on this day and sport. */
 type TimesLink = { timesHref: string };
 
+/** The other pages a result links to. Only the mockups change them. */
+export type OutcomePaths = { book: string; myBookings: string };
+
+const APP_PATHS: OutcomePaths = { book: "/book", myBookings: "/my-bookings" };
+
 export function BookedScreen({
   state,
   timesHref,
-}: { state: StepOf<"booked"> } & TimesLink) {
+  paths = APP_PATHS,
+}: { state: StepOf<"booked">; paths?: OutcomePaths } & TimesLink) {
   const { booking } = state;
   return (
     <>
@@ -43,7 +49,10 @@ export function BookedScreen({
         />
       </div>
       <div className="flex flex-wrap gap-3">
-        <Link href="/my-bookings" className={buttonStyles({ variant: "line" })}>
+        <Link
+          href={paths.myBookings}
+          className={buttonStyles({ variant: "line" })}
+        >
           My bookings
         </Link>
         <Link href={timesHref} className={buttonStyles({ variant: "ghost" })}>
@@ -153,9 +162,11 @@ export function NotBookedScreen({
   state,
   sport,
   timesHref,
+  paths = APP_PATHS,
 }: {
   state: StepOf<"not-booked">;
   sport: Sport;
+  paths?: OutcomePaths;
 } & TimesLink) {
   const [picked, setPicked] = useState<string | null>(null);
   const slots = state.nearest.flatMap((group) => group.slots);
@@ -186,7 +197,7 @@ export function NotBookedScreen({
           </CourtPanel>
           {chosen ? (
             <Link
-              href={bookHref(sport, chosen)}
+              href={bookHref(sport, chosen, paths.book)}
               className={buttonStyles({
                 size: "lg",
                 fullWidth: true,
@@ -239,7 +250,8 @@ const BLOCKED = {
 export function BlockedScreen({
   guardrail,
   timesHref,
-}: { guardrail: Guardrail } & TimesLink) {
+  paths = APP_PATHS,
+}: { guardrail: Guardrail; paths?: OutcomePaths } & TimesLink) {
   const { title, message, toBookings } = BLOCKED[guardrail.kind];
   return (
     <>
@@ -249,7 +261,7 @@ export function BlockedScreen({
       <p className="text-lg text-pretty">{message}</p>
       <div className="flex flex-wrap gap-3">
         {toBookings ? (
-          <Link href="/my-bookings" className={buttonStyles()}>
+          <Link href={paths.myBookings} className={buttonStyles()}>
             See my bookings
           </Link>
         ) : (
@@ -258,7 +270,7 @@ export function BlockedScreen({
               See open times
             </Link>
             <Link
-              href="/my-bookings"
+              href={paths.myBookings}
               className={buttonStyles({ variant: "line" })}
             >
               My bookings

@@ -1,14 +1,26 @@
 import { AppShell, ScreenTitle } from "@/components/ui/app-shell";
 import { BookingCard } from "@/components/ui/booking-card";
+import { Button } from "@/components/ui/button.client";
 import { MockupNav } from "../_components/mockup-nav";
 import { CancelBookingDemo } from "../_components/cancel-booking.client";
+import { MockupSiteNav } from "../_components/mockup-site-nav";
 
 export const metadata = { title: "My bookings · Deuce mockup" };
 
 export default function MyBookingsMockup() {
   return (
-    <AppShell>
+    <AppShell headerAction={<MockupSiteNav signedIn page="my-bookings" />}>
       <ScreenTitle>My bookings</ScreenTitle>
+      <div className="flex flex-wrap items-center gap-x-2">
+        <p className="text-pretty">
+          Bookings for{" "}
+          <span className="font-semibold" translate="no">
+            Pat Lee
+          </span>
+          .
+        </p>
+        <Button variant="ghost">Not you? Sign out</Button>
+      </div>
       <section aria-labelledby="upcoming" className="flex flex-col gap-4">
         <h2
           id="upcoming"
@@ -23,10 +35,10 @@ export default function MyBookingsMockup() {
             courtName="Court 3"
             sport="tennis"
             dateLabel="Wednesday, December 16"
-            timeLabel="9:00–10:30 AM"
+            timeLabel="9:00–10:00 AM"
             memberNumber="20018"
           >
-            <CancelBookingDemo summary="Riverside, Court 3, Wednesday 9:00 AM" />
+            <CancelBookingDemo summary="Riverside, Court 3, Wednesday, December 16, 9:00–10:00 AM" />
           </BookingCard>
           <BookingCard
             headingLevel={3}
@@ -35,7 +47,7 @@ export default function MyBookingsMockup() {
             courtName="Pickleball 2"
             sport="pickleball"
             dateLabel="Saturday, December 19"
-            timeLabel="10:00–11:00 AM"
+            timeLabel="10:00–10:45 AM"
             memberNumber="mb_7d1w5k"
           >
             <p className="text-sm text-pretty text-line/80">
@@ -67,6 +79,10 @@ export default function MyBookingsMockup() {
           />
         </div>
       </details>
+      <p className="text-sm text-pretty text-line/80">
+        Only bookings made on Deuce show here, not ones made at a club&rsquo;s
+        front desk.
+      </p>
       <MockupNav />
     </AppShell>
   );

@@ -137,7 +137,11 @@ export function BookForm({
               </div>
             ) : (
               <p className="text-lg text-pretty">
-                Booking as <span className="font-semibold">{signedInAs}</span>.
+                Booking as{" "}
+                <span className="font-semibold" translate="no">
+                  {signedInAs}
+                </span>
+                .
               </p>
             )}
           </CourtPanel>

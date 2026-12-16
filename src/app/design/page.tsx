@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button.client";
 import { CodeField } from "@/components/ui/code-field.client";
 import { DayPicker } from "@/components/ui/day-picker.client";
 import { HeaderLink } from "@/components/ui/header-link";
+import { NetDivider } from "@/components/ui/net";
 import { RallyLoader } from "@/components/ui/rally-loader";
 import { SportPicker } from "@/components/ui/sport-picker.client";
 import { PhoneField } from "@/components/ui/phone-field.client";
@@ -87,20 +88,29 @@ export default function DesignPage() {
       </header>
 
       <Section title="Header">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-court border-2 border-line/60 p-4">
-          <Wordmark />
-          <nav
-            aria-label="Header example"
-            className="flex items-center gap-x-4"
-          >
-            <HeaderLink href="/my-bookings">My bookings</HeaderLink>
-            <span className="text-sm">Pat L.</span>
-            <Button variant="ghost">Sign out</Button>
-          </nav>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Wordmark />
+            <nav
+              aria-label="Header example"
+              className="flex items-center gap-x-2 sm:gap-x-4"
+            >
+              <HeaderLink href="/mockups/my-bookings">My bookings</HeaderLink>
+              <div className="flex items-center gap-x-1">
+                <span className="sr-only text-sm sm:not-sr-only" translate="no">
+                  Pat L.
+                </span>
+                <Button variant="ghost">Sign out</Button>
+              </div>
+            </nav>
+          </div>
+          <NetDivider />
         </div>
         <p className="text-sm text-pretty text-line/80">
+          Every page&rsquo;s header sits above the home court&rsquo;s net.
           Signed out, the name and Sign out become a Sign in link. On phones the
-          name is for screen readers only.
+          name is for screen readers only. On My bookings, My bookings becomes
+          Book a court.
         </p>
       </Section>
 
@@ -136,7 +146,7 @@ export default function DesignPage() {
             Headings, labels, buttons
           </p>
           <p className="text-lg">
-            Figtree for body text, times and details. 9:00–10:30 AM.
+            Figtree for body text, times and details. 9:00–10:00 AM.
           </p>
           <p className="text-sm text-line/80">Small print in line at 80%.</p>
         </div>
@@ -144,7 +154,7 @@ export default function DesignPage() {
 
       <Section title="Buttons">
         <div className="flex flex-wrap items-center gap-3">
-          <Button>Book 9:00 AM</Button>
+          <Button>Book 9:00–10:00 AM</Button>
           <Button variant="line">My bookings</Button>
           <Button variant="out">Cancel booking</Button>
           <Button variant="ghost">Send a new code</Button>
@@ -159,7 +169,7 @@ export default function DesignPage() {
           <FilterDemos />
           <DayPicker days={DAYS} defaultValue="2026-12-17" />
           <div className="rounded-court border-2 border-line bg-court p-5">
-            <TimeSlotPicker groups={TIME_GROUPS} defaultValue="0900-90" />
+            <TimeSlotPicker groups={TIME_GROUPS} defaultValue="0900-60" />
           </div>
         </div>
       </Section>
@@ -184,11 +194,19 @@ export default function DesignPage() {
       <Section title="Feedback">
         <div className="flex flex-col gap-3">
           <Banner tone="out" title="Someone beat you to it">
-            That time just got booked. Here are the nearest open times.
+            9:00–9:45 AM on Wednesday, December 16 just got booked. Nothing was
+            held for you.
           </Banner>
           <Banner tone="info" title="Riverside isn’t answering">
             Its times are missing for now, so the list shows the other club
             only.
+          </Banner>
+          <Banner title="Demo mode: no texts">
+            Your code is{" "}
+            <span className="font-display text-lg font-extrabold tracking-widest tabular-nums">
+              482915
+            </span>
+            . Only this browser sees it.
           </Banner>
           <div className="flex flex-wrap gap-2">
             <Badge status="booked" />
@@ -219,11 +237,11 @@ export default function DesignPage() {
           courtName="Court 3"
           sport="tennis"
           dateLabel="Thursday, December 17"
-          timeLabel="9:00–10:30 AM"
+          timeLabel="9:00–10:00 AM"
           memberNumber="20018"
           isNewMember
         >
-          <CancelBookingDemo summary="Riverside, Court 3, Thursday, December 17, 9:00–10:30 AM" />
+          <CancelBookingDemo summary="Riverside, Court 3, Thursday, December 17, 9:00–10:00 AM" />
         </BookingCard>
       </Section>
     </main>

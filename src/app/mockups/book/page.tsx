@@ -4,6 +4,7 @@ import { buttonStyles } from "@/components/ui/button-styles";
 import { PhoneField } from "@/components/ui/phone-field.client";
 import { TextField } from "@/components/ui/text-field.client";
 import { MockupNav } from "../_components/mockup-nav";
+import { MockupSiteNav } from "../_components/mockup-site-nav";
 import { CHOSEN } from "../_data";
 
 export const metadata = { title: "Your details · Deuce mockup" };
@@ -19,7 +20,7 @@ async function continueToCode() {
 
 export default function BookMockup() {
   return (
-    <AppShell>
+    <AppShell headerAction={<MockupSiteNav />}>
       <ScreenTitle>Who&rsquo;s playing?</ScreenTitle>
       <p className="font-semibold">
         Tennis · {CHOSEN.dateLabel} · {CHOSEN.timeLabel}

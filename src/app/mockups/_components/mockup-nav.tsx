@@ -2,11 +2,15 @@ import Link from "next/link";
 
 const SCREENS = [
   ["times", "Times"],
+  ["sign-in", "Sign in"],
   ["book", "Book form"],
   ["code", "Code"],
+  ["confirm", "Confirm (signed in)"],
   ["confirming", "Confirming"],
+  ["still-confirming", "Still confirming"],
   ["booked", "Booked"],
   ["taken", "Taken"],
+  ["blocked", "Can’t book"],
   ["my-bookings", "My bookings"],
 ] as const;
 

@@ -13,7 +13,7 @@ import {
 
 import { TimeList } from "../../times/time-list.client";
 import { MockupNav } from "../_components/mockup-nav";
-import { MyBookingsLink } from "../_components/my-bookings-link";
+import { MockupSiteNav } from "../_components/mockup-site-nav";
 import { fakeStarts, LENGTHS } from "../_fake-times";
 
 export const metadata = { title: "Times · Deuce mockup" };
@@ -37,7 +37,7 @@ export default function TimesMockup({
   searchParams,
 }: PageProps<"/mockups/times">) {
   return (
-    <AppShell width="full" headerAction={<MyBookingsLink />}>
+    <AppShell width="full" headerAction={<MockupSiteNav />}>
       <ScreenTitle>Book a court</ScreenTitle>
       <Suspense
         fallback={
