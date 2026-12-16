@@ -214,3 +214,14 @@ export const devCodes = pgTable("dev_codes", {
   expiresAt: timestamp({ withTimezone: true }).notNull(),
   createdAt,
 }).enableRLS();
+
+/**
+ * Fixed-window request counters, shared by every serverless instance:
+ * one row per limit and client, e.g. code sends from one IP. The key
+ * holds a hash of the IP, never the IP itself.
+ */
+export const rateLimits = pgTable("rate_limits", {
+  key: text().primaryKey(),
+  hits: integer().notNull(),
+  windowStartedAt: timestamp({ withTimezone: true }).notNull(),
+}).enableRLS();

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { headers } from "next/headers";
 import { z } from "zod";
 
 import { db } from "@/db/client";
@@ -8,6 +9,7 @@ import { env } from "@/env";
 import { takeDevCode } from "./code-sender";
 import { linkPersonAtSignIn, tidyName } from "./link-person";
 import { toE164, type E164 } from "./phone";
+import { allowRequest, clientIp, type Limit } from "./rate-limit";
 import { chooseSessionPerson } from "./session-person";
 import { supabaseServerClient } from "./supabase-server";
 
@@ -30,6 +32,40 @@ const detailsSchema = z.object({
 });
 
 const codeSchema = z.string().regex(/^\d{6}$/);
+
+const WINDOW_SECONDS = 15 * 60;
+const SEND_LIMIT: Limit = {
+  name: "code-send",
+  max: env.CODE_SENDS_PER_IP,
+  windowSeconds: WINDOW_SECONDS,
+};
+const CHECK_LIMIT: Limit = {
+  name: "code-check",
+  max: env.CODE_CHECKS_PER_IP,
+  windowSeconds: WINDOW_SECONDS,
+};
+
+const TOO_MANY =
+  "Too many tries from this connection. Wait a few minutes, then try again.";
+
+/**
+ * Counts this request against `limit` for the visitor's IP. If the count
+ * can't be read, let it through: a broken limiter mustn't stop everyone
+ * signing in (like the circuit breaker). Logs the error's name only:
+ * Drizzle's messages carry the query's values.
+ */
+async function withinLimit(limit: Limit): Promise<boolean> {
+  const client = clientIp(await headers());
+  try {
+    return await allowRequest(db, limit, client);
+  } catch (error) {
+    console.error(
+      `rate limit ${limit.name}: check failed, allowing`,
+      error instanceof Error ? error.name : "unknown",
+    );
+    return true;
+  }
+}
 
 /** The name and phone fields of a form, as typed. */
 export function detailsFromForm(form: FormData): PersonDetailsValues {
@@ -67,6 +103,7 @@ export type SendCodeResult =
 
 /** Texts a sign-in code (or puts it in the dev panel). */
 export async function sendPhoneCode(phone: E164): Promise<SendCodeResult> {
+  if (!(await withinLimit(SEND_LIMIT))) return { ok: false, error: TOO_MANY };
   const supabase = await supabaseServerClient();
   const { error } = await supabase.auth.signInWithOtp({ phone });
   if (error) {
@@ -101,6 +138,7 @@ export async function verifyPhoneCode(
   if (!codeSchema.safeParse(code).success) {
     return { ok: false, error: "Enter the 6-digit code from the text." };
   }
+  if (!(await withinLimit(CHECK_LIMIT))) return { ok: false, error: TOO_MANY };
 
   const supabase = await supabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({

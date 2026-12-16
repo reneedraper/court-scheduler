@@ -31,6 +31,13 @@ const schema = z.object({
   TWILIO_AUTH_TOKEN: z.string().optional(),
   /** The Twilio number codes are sent from, in E.164 form. */
   TWILIO_FROM: z.string().optional(),
+  /**
+   * Per-IP limits, per 15 minutes: codes sent, and codes checked. Local
+   * dev raises them (.env.development): Playwright signs in from one
+   * address many times.
+   */
+  CODE_SENDS_PER_IP: z.coerce.number().int().positive().default(10),
+  CODE_CHECKS_PER_IP: z.coerce.number().int().positive().default(30),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
