@@ -55,6 +55,14 @@ export function SignInForm({ returnTo }: { returnTo?: string } = {}) {
             placeholder="(555) 555-0142…"
             description="We text a code to check it’s you. US numbers only."
           />
+          <TextField
+            label="Member number (optional)"
+            name="memberId"
+            autoComplete="off"
+            spellCheck="false"
+            defaultValue={state.values?.memberId}
+            description="From Northside or Riverside, if you have one."
+          />
         </CourtPanel>
         <Button
           type="submit"
@@ -79,6 +87,7 @@ export function SignInForm({ returnTo }: { returnTo?: string } = {}) {
       <input type="hidden" name="firstName" value={state.values.firstName} />
       <input type="hidden" name="lastName" value={state.values.lastName} />
       <input type="hidden" name="phone" value={state.values.phone} />
+      <input type="hidden" name="memberId" value={state.values.memberId} />
       <CodeStep
         last4={state.phone.slice(-4)}
         devCode={state.devCode}

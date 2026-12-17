@@ -1,6 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+
+import { rememberMemberNumber } from "@/features/booking/booking-service";
+import { describeError } from "@/lib/describe-error";
 
 import { signedOutPage } from "./return-path";
 import {
@@ -10,10 +14,12 @@ import {
   verifyPhoneCode,
   type PersonDetailsValues,
 } from "./phone-code";
+import { checkMemberId } from "./member-id";
 import type { E164 } from "./phone";
 import { supabaseServerClient } from "./supabase-server";
 
-export type SignInDetailsValues = PersonDetailsValues;
+/** What the person typed; the member number is optional ("" if blank). */
+export type SignInDetailsValues = PersonDetailsValues & { memberId: string };
 
 export type SignInState =
   | { step: "details"; values?: SignInDetailsValues; error?: string }
@@ -35,13 +41,21 @@ export async function signInAction(
   _previous: SignInState,
   form: FormData,
 ): Promise<SignInState> {
-  const raw = detailsFromForm(form);
+  const raw: SignInDetailsValues = {
+    ...detailsFromForm(form),
+    memberId: String(form.get("memberId") ?? ""),
+  };
   if (form.get("intent") === "change") return { step: "details", values: raw };
   const details = checkDetails(raw);
   if (!details.ok) {
     return { step: "details", values: raw, error: details.error };
   }
-  const { values, phone } = details;
+  const checked = checkMemberId(raw.memberId);
+  if (!checked.ok) {
+    return { step: "details", values: raw, error: checked.error };
+  }
+  const values = { ...details.values, memberId: checked.memberId };
+  const { phone } = details;
 
   if (form.get("intent") === "verify") {
     const verified = await verifyPhoneCode(
@@ -58,12 +72,34 @@ export async function signInAction(
         error: verified.error,
       };
     }
+    if (values.memberId) {
+      linkAfterResponse(verified.personId, values.memberId);
+    }
     redirect(signedInPage(form));
   }
 
   const sent = await sendPhoneCode(phone);
   if (!sent.ok) return { step: "details", values, error: sent.error };
   return { step: "code", values, phone, devCode: sent.devCode };
+}
+
+/**
+ * Links the club record behind the typed number once the response has
+ * gone, so sign-in doesn't wait on the clubs. Best effort: if it fails,
+ * the next booking matches by phone and name as usual. Logs the error's
+ * name only (decisions.md: no personal data in logs).
+ */
+function linkAfterResponse(personId: string, memberId: string): void {
+  after(async () => {
+    try {
+      await rememberMemberNumber(personId, memberId);
+    } catch (error) {
+      console.error(
+        "sign-in: linking a member number failed",
+        describeError(error),
+      );
+    }
+  });
 }
 
 /** Pages a sign-in may return to; anything else goes to /sign-in. */

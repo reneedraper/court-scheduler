@@ -13,6 +13,7 @@ import {
   type CancelOutcome,
   type MyBookings,
 } from "./my-bookings-service";
+import { linkMemberNumber } from "./member-service";
 import {
   checkBooking,
   runBookingSaga,
@@ -66,6 +67,14 @@ export async function cancelBooking(
   bookingId: string,
 ): Promise<CancelOutcome> {
   return cancelMyBooking(await appDeps(), personId, bookingId);
+}
+
+/** Links the record behind a member number typed at sign-in, at every club. */
+export async function rememberMemberNumber(
+  personId: string,
+  memberId: string,
+): Promise<void> {
+  await linkMemberNumber(db, await loadClubAdapters(), personId, memberId);
 }
 
 async function appDeps(): Promise<SagaDeps> {

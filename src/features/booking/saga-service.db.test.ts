@@ -37,6 +37,7 @@ import {
   type SagaDeps,
 } from "./saga-service";
 import { HOLD_SECONDS } from "./ledger-service";
+import { linkMemberNumber } from "./member-service";
 
 const LOCAL_DB = "postgresql://postgres:postgres@127.0.0.1:55322/postgres";
 const sql = postgres(LOCAL_DB, { prepare: false, max: 10, onnotice: () => {} });
@@ -455,6 +456,85 @@ describe("booking", () => {
       .from(clubMembers)
       .where(eq(clubMembers.externalId, "mb_pat"));
     expect(row?.personId).toBe(personId);
+  });
+});
+
+describe("member number given at sign-in", () => {
+  async function linkedNumbers(personId: string): Promise<string[]> {
+    const rows = await db
+      .select({ externalId: clubMembers.externalId })
+      .from(clubMembers)
+      .where(eq(clubMembers.personId, personId));
+    return rows.map((r) => r.externalId);
+  }
+
+  it("books under the number later without it being typed again", async () => {
+    const personId = await person();
+    river.members.push(
+      clubMember({ externalId: "20061", firstName: "Patricia" }),
+    );
+    await linkMemberNumber(db, [north, river], personId, "20061", () => {});
+
+    const outcome = await book(personId);
+
+    expect(booked(outcome).memberNumber).toBe("20061");
+  });
+
+  it("links the record when it has their verified phone", async () => {
+    const personId = await person();
+    river.members.push(
+      clubMember({ externalId: "20062", firstName: "Patricia" }),
+    );
+
+    await linkMemberNumber(db, [north, river], personId, "20062", () => {});
+
+    expect(await linkedNumbers(personId)).toEqual(["20062"]);
+  });
+
+  it("leaves a record with someone else's phone unlinked", async () => {
+    const personId = await person();
+    river.members.push(
+      clubMember({ externalId: "20063", phoneE164: OTHER_PHONE }),
+    );
+
+    await linkMemberNumber(db, [north, river], personId, "20063", () => {});
+
+    expect(await linkedNumbers(personId)).toEqual([]);
+  });
+
+  it("leaves a record already linked to another person with them", async () => {
+    const first = await person("Pat", "Lee");
+    river.members.push(clubMember({ externalId: "20064" }));
+    await linkMemberNumber(db, [north, river], first, "20064", () => {});
+    const second = await person("Fake", "Two");
+
+    await linkMemberNumber(db, [north, river], second, "20064", () => {});
+
+    expect(await linkedNumbers(second)).toEqual([]);
+  });
+
+  it("creates no member at any club", async () => {
+    await linkMemberNumber(
+      db,
+      [north, river],
+      await person(),
+      "99999",
+      () => {},
+    );
+
+    expect(north.createdMembers + river.createdMembers).toBe(0);
+  });
+
+  it("still links at the other club when one club is down", async () => {
+    const personId = await person();
+    north.members.push(clubMember({ externalId: "mb_pat" }));
+    river.getMember = async () => {
+      throw new ClubError(RIVER, "unavailable", "down");
+    };
+
+    await linkMemberNumber(db, [north, river], personId, "mb_pat", () => {});
+
+    expect(await linkedNumbers(personId)).toEqual(["mb_pat"]);
   });
 });
 

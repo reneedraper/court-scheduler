@@ -12,6 +12,7 @@ import {
   type TimeChoiceGroup,
 } from "@/features/availability/time-list";
 import { getCurrentPerson } from "@/features/identity/current-person";
+import { checkMemberId } from "@/features/identity/member-id";
 import type { E164 } from "@/features/identity/phone";
 import {
   checkDetails,
@@ -100,13 +101,6 @@ export interface BookedCard {
 /** Automatic checks before "Confirming…" gives up and says pending. */
 const CONFIRM_CHECKS = 3;
 
-// Northside's are like "mb_7d1w5k", Riverside's like "20002".
-const memberIdSchema = z
-  .string()
-  .trim()
-  .max(40)
-  .regex(/^[A-Za-z0-9_-]*$/);
-
 /**
  * One action for the whole booking form, picked by the submit button's
  * `intent`: "send" (details → text a code), "resend", "verify" (code →
@@ -142,16 +136,11 @@ export async function bookAction(
   if (!details.ok) {
     return { step: "details", values: raw, error: details.error };
   }
-  const memberId = memberIdSchema.safeParse(raw.memberId);
-  if (!memberId.success) {
-    return {
-      step: "details",
-      values: raw,
-      error:
-        "Check your member number: it has only letters, numbers, dashes and underscores. Or leave it blank.",
-    };
+  const checked = checkMemberId(raw.memberId);
+  if (!checked.ok) {
+    return { step: "details", values: raw, error: checked.error };
   }
-  const values = { ...details.values, memberId: memberId.data };
+  const values = { ...details.values, memberId: checked.memberId };
   const { phone } = details;
 
   if (intent === "verify") {

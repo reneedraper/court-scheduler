@@ -46,6 +46,47 @@ test.describe("sign in", () => {
     await expect(page.getByText("That code didn’t work.")).toBeVisible();
   });
 
+  test("signs in with a member number typed", async ({ page }) => {
+    const lastName = uniqueLastName();
+    await page.goto("/sign-in");
+    await page.getByLabel("First name").fill("Pat");
+    await page.getByLabel("Last name").fill(lastName);
+    await page.getByLabel("Mobile phone").fill(uniquePhone());
+    await page.getByLabel("Member number (optional)").fill("20002");
+    await page.getByRole("button", { name: "Text me a code" }).click();
+
+    await page.getByLabel("Code").fill(await codeFromDemoPanel(page));
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+    await expect(
+      page.getByText(`You’re signed in as Pat ${lastName}`),
+    ).toBeVisible();
+  });
+
+  test("refuses a member number with a space inside", async ({ page }) => {
+    await page.goto("/sign-in");
+    await page.getByLabel("First name").fill("Pat");
+    await page.getByLabel("Last name").fill(uniqueLastName());
+    await page.getByLabel("Mobile phone").fill(uniquePhone());
+    await page.getByLabel("Member number (optional)").fill("mb 7d1w5k");
+    await page.getByRole("button", { name: "Text me a code" }).click();
+
+    await expect(page.getByText(/^Check your member number/)).toBeVisible();
+  });
+
+  test("keeps the typed member number after refusing it", async ({ page }) => {
+    await page.goto("/sign-in");
+    await page.getByLabel("First name").fill("Pat");
+    await page.getByLabel("Last name").fill(uniqueLastName());
+    await page.getByLabel("Mobile phone").fill(uniquePhone());
+    await page.getByLabel("Member number (optional)").fill("mb 7d1w5k");
+    await page.getByRole("button", { name: "Text me a code" }).click();
+
+    await expect(page.getByLabel("Member number (optional)")).toHaveValue(
+      "mb 7d1w5k",
+    );
+  });
+
   test("signs out back to the sign-in form", async ({ page }) => {
     await requestCode(page, uniqueLastName(), uniquePhone());
     await page.getByLabel("Code").fill(await codeFromDemoPanel(page));

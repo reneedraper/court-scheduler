@@ -159,6 +159,26 @@ export async function resolveIdentities(
   return { byClub, hints };
 }
 
+/**
+ * Links the club record behind a member number typed at sign-in, on the
+ * same terms as at booking (it must have the verified phone, and no other
+ * person of ours may book under it), so later bookings use it without
+ * asking. Records on the phone under the person's name are linked too, as a
+ * booking would. Creates nothing at any club, and a club that fails is
+ * skipped.
+ */
+export async function linkMemberNumber(
+  db: Db,
+  adapters: readonly ClubAdapter[],
+  personId: string,
+  memberId: string,
+  log: (message: string) => void = console.warn,
+): Promise<void> {
+  const person = await loadBookingPerson(db, personId);
+  if (!person) return;
+  await resolveIdentities(db, adapters, person, memberId, log);
+}
+
 export type EnsureResult =
   | { kind: "member"; rowId: string; externalId: string }
   /** The club refused the details. */
